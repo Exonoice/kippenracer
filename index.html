@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kip Racer — Firebase Multiplayer (TV &amp; Telefoon)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-tap {
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    .btn-tap:active {
+      transform: scale(0.96);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       SCHERM 0: KIEZEN — TV / LAPTOP (HOST) OF TELEFOON (SPELER)
+       ========================================================= -->
+  <div id="screenRole" class="flex-1 flex items-center justify-center p-4">
+    <div class="max-w-lg w-full bg-slate-800 border-2 border-slate-700 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+      <div class="text-6xl mb-3">🐔</div>
+      <h1 class="text-4xl font-bold text-amber-400 mb-2">Kip Racer</h1>
+      <p class="text-slate-300 text-base mb-8">
+        Speel live op het grote scherm met iedereen op zijn <strong>eigen telefoon</strong> via Firebase!
+      </p>
+
+      <div class="space-y-4">
+        <button id="btnPickHost" class="btn-tap w-full py-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-2xl shadow-lg cursor-pointer">
+          📺 Ik ben het TV / Laptop-scherm
+        </button>
+        <button id="btnPickPlayer" class="btn-tap w-full py-5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-2xl shadow-lg cursor-pointer">
+          📱 Ik speel mee op mijn telefoon
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TV / HOST MODUS
+       ========================================================= -->
+  <div id="screenHost" class="hidden flex-1 flex-col">
+    <header class="bg-slate-900 border-b border-slate-700 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">🐔</span>
+        <div>
+          <h2 class="text-xl font-bold text-amber-400 leading-none">Kip Racer — TV</h2>
+          <p class="text-xs text-slate-400" id="hostHeaderInfo">Ronde 1 van 5 • Wachten op spelers</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-800 border border-amber-400/50 text-sm">
+          Kamercode: <span id="hostCodeBadge" class="font-mono font-bold text-amber-300 text-lg ml-1">....</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 flex flex-col justify-center gap-4">
+      <!-- Host Fase 1: Lobby & QR (bg_prepare.mp4 op achtergrond, UI bovenin) -->
+      <section id="hostLobby" class="relative overflow-hidden bg-slate-800 border-2 border-slate-700 rounded-3xl p-5 sm:p-6 shadow-2xl min-h-[520px] flex flex-col justify-start">
+        <video
+          id="lobbyBgVideo"
+          src="bg_prepare.mp4"
+          autoplay
+          loop
+          muted
+          playsinline
+          class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        ></video>
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/45 to-slate-950/20 pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+          <div class="md:col-span-8 text-center md:text-left">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-2">
+              <span class="text-amber-400 font-bold uppercase tracking-wider text-xs">Meedoen via telefoon</span>
+              <span id="hostDbStatus" class="text-xs font-bold text-emerald-400">● Verbonden met Firebase Realtime Database</span>
+            </div>
+
+            <h3 class="text-2xl sm:text-4xl font-bold text-white mb-2 drop-shadow">
+              Vul code in: <span id="hostRoomCodeBig" class="font-mono text-sky-400">....</span>
+            </h3>
+
+            <div class="mb-3">
+              <p class="text-xs uppercase text-slate-200 font-bold mb-1.5">Aangesloten spelers (<span id="hostPlayerCount">0</span>):</p>
+              <div id="hostPlayerList" class="flex flex-wrap gap-2 justify-center md:justify-start">
+                <span class="text-slate-300 text-sm bg-slate-900/70 px-3 py-1 rounded-xl">Nog niemand binnen...</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mb-3">
+              <button id="btnHostStartRound" class="btn-tap px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-lg shadow-lg cursor-pointer disabled:opacity-40" disabled>
+                Start Ronde 1! 🏁
+              </button>
+              <button id="btnHostAddDemo" class="btn-tap px-4 py-3 rounded-2xl bg-slate-900/85 hover:bg-slate-800 text-sky-300 font-bold text-sm border border-sky-400/50 cursor-pointer">
+                + Bot toevoegen
+              </button>
+            </div>
+
+            <div class="max-w-md p-2.5 rounded-2xl bg-slate-950/75 border border-slate-700/80 text-left mx-auto md:mx-0">
+              <label for="inpHostPublicUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">
+                Website-link voor QR-code (optioneel)
+              </label>
+              <input id="inpHostPublicUrl" type="url" placeholder="https://sites.google.com/view/jouw-site"
+                class="w-full px-3 py-1.5 rounded-xl bg-slate-950/90 border border-slate-600 text-sky-300 text-xs focus:outline-none focus:border-sky-400" />
+            </div>
+          </div>
+
+          <div class="md:col-span-4 flex flex-col items-center justify-center bg-white/95 rounded-3xl p-3.5 shadow-xl mx-auto md:ml-auto md:mr-0">
+            <img id="hostQrImg" alt="QR-code om mee te doen" class="w-36 h-36 sm:w-44 sm:h-44 rounded-xl" />
+            <p class="text-slate-800 text-xs font-bold mt-1.5">Scan om te verbinden</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Host Fase 2: Wachten op geheime keuzes -->
+      <section id="hostWaiting" class="hidden bg-slate-800 border-2 border-slate-700 rounded-3xl p-8 text-center shadow-2xl" style="background-size: cover; background-position: center;">
+        <div class="text-5xl mb-3">🤫</div>
+        <h3 class="text-3xl font-bold text-white mb-2">Kies in het geheim op je telefoon!</h3>
+        <p class="text-slate-300 mb-6">Zodra <strong>iedereen</strong> heeft ingestuurd, start de race automatisch.</p>
+        <div id="hostReadyGrid" class="flex flex-wrap justify-center gap-3 mb-6"></div>
+        <button id="btnHostForceRace" class="btn-tap px-6 py-3 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold border border-slate-500 cursor-pointer">
+          Race nu forceren (niet-gekozen = eerlijk)
+        </button>
+      </section>
+
+      <!-- Host Fase 3 & 4: De Race -->
+      <section id="hostRace" class="hidden flex-col gap-3">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-lg font-bold text-amber-300" id="hostRaceStatus">Daar gaan ze!!</span>
+          <div class="flex items-center gap-3">
+            <span id="hostHunterBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold border border-slate-600 bg-slate-900 text-slate-300">JAGER: WACHT</span>
+            <span class="font-mono text-slate-300" id="hostRaceTimer">0.0s</span>
+          </div>
+        </div>
+
+        <div id="hostCanvasBox" class="relative w-full h-[380px] sm:h-[480px] bg-slate-950 rounded-3xl border-2 border-slate-700 overflow-hidden shadow-2xl">
+          <canvas id="raceCanvas"></canvas>
+          <div id="hostCountdownOverlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div id="hostCountdownText" class="text-7xl sm:text-8xl font-black text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)] px-8 py-4 rounded-3xl bg-slate-950/70 border-2 border-white/20">
+              3
+            </div>
+          </div>
+
+          <div id="hostFinishPanel" class="hidden absolute inset-0 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-3xl bg-slate-900/90 border-2 border-amber-400/70 rounded-3xl p-5 sm:p-6 flex flex-col gap-4 shadow-2xl max-h-full overflow-y-auto">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-2xl font-bold text-amber-400" id="hostFinishTitle">🏆 Kip #1 heeft deze race gewonnen!</h3>
+                  <p class="text-xs text-slate-300">Tussenuitslag van deze ronde</p>
+                </div>
+                <button id="btnHostNextRound" class="btn-tap px-8 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-lg shadow-lg cursor-pointer">
+                  Volgende race →
+                </button>
+              </div>
+              <div id="hostResultActions" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm"></div>
+              <div id="hostScoreboard" class="flex flex-wrap justify-center md:justify-start gap-2 pt-2 border-t border-slate-700/80"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Host Fase 5: Einduitslag -->
+      <section id="hostFinal" class="hidden bg-gradient-to-b from-slate-800 via-slate-800 to-amber-950/60 border-2 border-amber-400 rounded-3xl p-6 sm:p-10 text-center shadow-2xl" style="background-size: cover; background-position: center;">
+        <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-amber-400/20 border-4 border-amber-400 shadow-[0_0_40px_rgba(251,191,36,0.45)] mb-4">
+          <span class="text-6xl">🍗</span>
+        </div>
+        <p class="text-xs font-bold uppercase tracking-widest text-amber-300 mb-1">Einduitslag • Na 5 ronden</p>
+        <h3 class="text-3xl sm:text-5xl font-black text-amber-400 mb-2" id="hostFinalWinnerTitle">Winnaar van de Gouden Kipnugget!</h3>
+        <p class="text-slate-300 mb-6" id="hostFinalWinnerSub">Gefeliciteerd met de eeuwige roem!</p>
+
+        <div id="hostFinalStandings" class="max-w-xl mx-auto space-y-2.5 mb-8 text-left"></div>
+
+        <button id="btnHostNewGame" class="btn-tap px-10 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xl shadow-lg cursor-pointer">
+          Start nieuw spel ↻
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       TELEFOON / SPELER MODUS
+       ========================================================= -->
+  <div id="screenPlayer" class="hidden flex-1 flex-col max-w-md w-full mx-auto p-4 justify-center">
+    <section id="playerJoin" class="bg-slate-800 border-2 border-slate-700 rounded-3xl p-6 shadow-2xl">
+      <h2 class="text-2xl font-bold text-amber-400 mb-1">Meedoen 📱</h2>
+      <p class="text-sm text-slate-300 mb-5">Vul je naam in, kies je avatar en vul de 4-letter code van het TV-scherm in.</p>
+
+      <div class="space-y-4 mb-5">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Jouw naam</label>
+          <input id="inpPlayerName" type="text" maxlength="14" placeholder="Bijv. Lisa"
+            class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-600 text-white text-lg font-semibold focus:outline-none focus:border-sky-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Kies jouw avatar</label>
+          <div id="playerAvatarGrid" class="grid grid-cols-6 gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Kamercode (van TV)</label>
+          <input id="inpRoomCode" type="text" maxlength="6" placeholder="ABCD" autocapitalize="characters"
+            class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-600 text-amber-300 font-mono text-2xl font-bold tracking-widest uppercase text-center focus:outline-none focus:border-amber-400" />
+        </div>
+      </div>
+
+      <p id="playerJoinError" class="hidden text-sm text-rose-400 font-bold mb-3 text-center"></p>
+
+      <button id="btnPlayerConnect" class="btn-tap w-full py-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xl shadow-lg cursor-pointer">
+        Verbinden met TV ✓
+      </button>
+    </section>
+
+    <section id="playerWait" class="hidden bg-slate-800 border-2 border-slate-700 rounded-3xl p-8 text-center shadow-2xl">
+      <div class="text-5xl mb-3" id="playerWaitEmoji">⏳</div>
+      <h2 class="text-2xl font-bold text-white mb-2" id="playerWaitTitle">Verbonden!</h2>
+      <p class="text-slate-300" id="playerWaitSub">Kijk naar het grote scherm. De ronde begint zo!</p>
+      <div id="playerGoBadge" class="hidden mt-5 px-5 py-3 rounded-2xl text-2xl font-black text-slate-950 shadow-lg">
+        GO KIP #1!
+      </div>
+      <div class="mt-6 inline-block px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-400 font-bold">
+        Jouw score: <span id="playerScoreText">0</span> pt
+      </div>
+    </section>
+
+    <section id="playerPick" class="hidden bg-slate-800 border-2 border-sky-500/50 rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-4">
+        <span class="text-xs font-bold uppercase text-amber-400" id="playerRoundLabel">Ronde 1</span>
+        <span class="text-xs font-bold text-sky-400" id="playerNameBadge">Speler</span>
+      </div>
+
+      <h3 class="text-base font-bold text-white mb-2">1. Op welke kip wed je?</h3>
+      <div id="playerBetGrid" class="grid grid-cols-3 gap-2 mb-5"></div>
+
+      <h3 class="text-base font-bold text-white mb-2">2. Jouw geheime actie:</h3>
+      <div class="grid grid-cols-2 gap-2 mb-4" id="playerActionGrid">
+        <button data-act="doping" class="p-act btn-tap p-3 rounded-xl border-2 border-slate-600 bg-slate-900/70 text-left">
+          <div class="font-bold text-emerald-400 text-sm">💉 Doping (2)</div>
+          <div class="text-[11px] text-slate-400">+6% kans (2x = dood)</div>
+        </button>
+        <button data-act="steentjes" class="p-act btn-tap p-3 rounded-xl border-2 border-slate-600 bg-slate-900/70 text-left">
+          <div class="font-bold text-slate-200 text-sm">🪨 Steentjes (2)</div>
+          <div class="text-[11px] text-slate-400">-5,5% kans op 2 banen</div>
+        </button>
+        <button data-act="roast" class="p-act btn-tap p-3 rounded-xl border-2 border-slate-600 bg-slate-900/70 text-left">
+          <div class="font-bold text-orange-400 text-sm">🍗 Roosteren (1)</div>
+          <div class="text-[11px] text-slate-400">Direct DNF bij start</div>
+        </button>
+        <button data-act="hunter" class="p-act btn-tap p-3 rounded-xl border-2 border-slate-600 bg-slate-900/70 text-left">
+          <div class="font-bold text-rose-400 text-sm">🔫 De Jager</div>
+          <div class="text-[11px] text-slate-400">Schiet #1 vlak voor finish</div>
+        </button>
+        <button data-act="none" class="p-act col-span-2 btn-tap p-3 rounded-xl border-2 border-slate-600 bg-slate-900/70 text-left">
+          <div class="font-bold text-amber-300 text-sm">😇 Ik doe eerlijk (+2 pt bij winst!)</div>
+          <div class="text-[11px] text-slate-400">Geen sabotage deze ronde — win je toch? Dubbele punten!</div>
+        </button>
+      </div>
+
+      <div id="playerTargetWrap" class="hidden mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-bold text-sky-300" id="playerTargetTitle">3. Kies 2 kippen:</h3>
+          <span class="text-xs font-bold text-sky-400" id="playerTargetCount">0 / 2</span>
+        </div>
+        <div id="playerTargetGrid" class="grid grid-cols-3 gap-2"></div>
+      </div>
+
+      <p id="playerPickError" class="hidden text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 mb-3 text-center"></p>
+
+      <button id="btnPlayerSubmit" class="btn-tap w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xl shadow-lg cursor-pointer">
+        Stuur geheime keuze in ✓
+      </button>
+    </section>
+
+    <section id="playerResult" class="hidden bg-slate-800 border-2 border-amber-400/60 rounded-3xl p-6 shadow-2xl">
+      <div class="text-center mb-5">
+        <div class="text-5xl mb-2" id="playerResultEmoji">🏆</div>
+        <h2 class="text-2xl font-bold text-amber-400" id="playerResultTitle">Kip #1 heeft deze race gewonnen!</h2>
+        <p class="text-xs text-slate-300 mt-1" id="playerResultSub">Wacht tot de host op "Volgende race" drukt.</p>
+      </div>
+      <div class="space-y-2 mb-4" id="playerResultScores"></div>
+    </section>
+  </div>
+
+  <script>
+    const FIREBASE_DB_URL = "https://kippenracer-default-rtdb.europe-west1.firebasedatabase.app";
+
+    const DB = FIREBASE_DB_URL.replace(/\/$/, "");
+    const TOTAL_ROUNDS = 5;
+    const NUM_CHICKENS = 6;
+    const TICK_RATE = 60;
+    const TICK_DT = 1 / TICK_RATE;
+    const TRACK_SCREENS = 3;
+
+    // Exacte baanafmetingen en coördinaten op bg_race.jpg (4263 x 1080)
+    const TRACK_WIDTH = 4263;
+    const TRACK_HEIGHT = 1080;
+    const START_LINE_X = 348;
+    const FINISH_LINE_X = 3982;
+    const TRACK_LANE_TOP = 248;
+    const TRACK_LANE_BOTTOM = 842;
+    const RUN_DISTANCE = FINISH_LINE_X - START_LINE_X;
+    const HUNTER_TRIGGER_RATIO = 0.955;
+
+    // Jager uit Photoshop-screenshot: X=3918, Y=90, grootte 200x200 px in wereldcoördinaten
+    const HUNTER_SPEC = { x: 3918, y: 90, w: 200, h: 200 };
+
+    const STEP_SIZE = 7.8;
+    const BASE_STEP_CHANCE = 0.52;
+    const DOPING_DELTA = 0.06;
+    const STEENTJES_DELTA = 0.055;
+
+    const AVATARS = ['🐔', '🦊', '🐼', '🐸', '🦁', '🦄', '🐧', '🐙', '🦖', '🐮', '🐷', '🦉'];
+
+    // Facelift fase 1: statische sprites zonder 4-frame ren-animatie
+    const ASSETS = {
+      bg: {
+        lobbyVideo: 'bg_prepare.mp4',
+        prepare: 'bg_prepare.png',
+        race: 'bg_race.jpg',
+        final: 'bg_final.png',
+      },
+      hunter: {
+        idle: 'hunter_idle.png',
+      },
+    };
+
+    const imageCache = {};
+    function loadAsset(src) {
+      if (!src) return null;
+      if (!imageCache[src]) {
+        const img = new Image();
+        img.loaded = false;
+        img.failed = false;
+        img.onload = () => { img.loaded = true; };
+        img.onerror = () => { img.failed = true; };
+        img.src = src;
+        imageCache[src] = img;
+      }
+      const cached = imageCache[src];
+      return cached.loaded && !cached.failed ? cached : null;
+    }
+
+    loadAsset(ASSETS.bg.prepare);
+    loadAsset(ASSETS.bg.race);
+    loadAsset(ASSETS.bg.final);
+    loadAsset(ASSETS.hunter.idle);
+
+    for (let id = 1; id <= NUM_CHICKENS; id++) {
+      ['normal', 'doping', 'overdose', 'roasted'].forEach((st) => {
+        loadAsset(`kip${id}_idle_${st}.png`);
+      });
+      loadAsset(`kip${id}_run_normal_1.png`);
+      loadAsset(`kip${id}_run_doping_1.png`);
+      loadAsset(`kip${id}_shot.png`);
+    }
+
+    function applySectionBg(sectionId, assetUrl) {
+      const el = document.getElementById(sectionId);
+      if (!el) return;
+      const img = loadAsset(assetUrl);
+      if (img) {
+        el.style.backgroundImage = `linear-gradient(rgba(15,23,42,0.45), rgba(15,23,42,0.6)), url('${assetUrl}')`;
+      }
+    }
+
+    const CHICKENS = [
+      { id: 1, name: 'Kip #1', color: '#38bdf8' },
+      { id: 2, name: 'Kip #2', color: '#facc15' },
+      { id: 3, name: 'Kip #3', color: '#a78bfa' },
+      { id: 4, name: 'Kip #4', color: '#34d399' },
+      { id: 5, name: 'Kip #5', color: '#f472b6' },
+      { id: 6, name: 'Kip #6', color: '#fb923c' },
+    ];
+
+    const show = (id) => document.getElementById(id).classList.remove('hidden');
+    const hide = (id) => document.getElementById(id).classList.add('hidden');
+    const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const pickDistinctRandom = (arr, count) => {
+      const copy = [...arr];
+      const out = [];
+      while (out.length < count && copy.length > 0) {
+        out.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0]);
+      }
+      return out.sort((a, b) => a - b);
+    };
+    const randomCode = () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    };
+    const randomId = () => 'p_' + Math.random().toString(36).slice(2, 10);
+
+    async function fbGet(path) {
+      const res = await fetch(`${DB}/${path}.json`);
+      if (!res.ok) throw new Error('Firebase GET mislukt');
+      return res.json();
+    }
+    async function fbPut(path, data) {
+      const res = await fetch(`${DB}/${path}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error('Firebase PUT mislukt');
+      return res.json();
+    }
+    async function fbPatch(path, data) {
+      const res = await fetch(`${DB}/${path}.json`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error('Firebase PATCH mislukt');
+      return res.json();
+    }
+
+    function normalizeTargets(ch) {
+      if (Array.isArray(ch.targets)) return ch.targets;
+      if (typeof ch.target === 'number') return [ch.target];
+      return [];
+    }
+
+    function getChickenStatusText(c) {
+      if (c.shotByHunter) return 'NEERGESCHOTEN (DNF)';
+      if (c.won) return 'WINNAAR!';
+      const tags = [];
+      if (c.dopingCount >= 2) tags.push('OVERDOSIS');
+      if (c.roostered) tags.push('GEROOSTERD');
+      if (tags.length > 0) return tags.join(' + ') + ' (DNF)';
+      if (c.dopingCount === 1) tags.push('DOPING (+6%)');
+      if (c.steentjes) tags.push('STEENTJES (-5,5%)');
+      return tags.length > 0 ? tags.join(' + ') : 'NORMAAL';
+    }
+
+    function getStatusBadgeStyle(statusText) {
+      if (statusText.includes('WINNAAR')) return { bg: '#854d0e', border: '#facc15', text: '#fef08a' };
+      if (statusText.includes('NEERGESCHOTEN')) return { bg: '#881337', border: '#fb7185', text: '#ffe4e6' };
+      if (statusText.includes('OVERDOSIS')) return { bg: '#7f1d1d', border: '#ef4444', text: '#fecaca' };
+      if (statusText.includes('GEROOSTERD')) return { bg: '#7c2d12', border: '#f97316', text: '#ffedd5' };
+      if (statusText.includes('DOPING') && statusText.includes('STEENTJES')) return { bg: '#1e3a5f', border: '#38bdf8', text: '#bae6fd' };
+      if (statusText.includes('DOPING')) return { bg: '#064e3b', border: '#34d399', text: '#a7f3d0' };
+      if (statusText.includes('STEENTJES')) return { bg: '#334155', border: '#94a3b8', text: '#e2e8f0' };
+      return { bg: '#1e293b', border: '#64748b', text: '#f1f5f9' };
+    }
+
+    function getLaneWorldY(laneIndex) {
+      const span = TRACK_LANE_BOTTOM - TRACK_LANE_TOP;
+      const laneHeight = span / NUM_CHICKENS;
+      return TRACK_LANE_TOP + (laneIndex + 0.5) * laneHeight;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const urlCode = params.get('code');
+
+    document.getElementById('btnPickHost').addEventListener('click', startHostMode);
+    document.getElementById('btnPickPlayer').addEventListener('click', () => startPlayerMode(''));
+
+    if (urlCode) {
+      startPlayerMode(urlCode.toUpperCase());
+    }
+
+    /* ============================================================
+       HOST (TV) LOGICA
+       ============================================================ */
+    let hostRoomCode = '';
+    let hostPollTimer = null;
+    let demoCounter = 1;
+    let hostState = {
+      round: 1,
+      phase: 'LOBBY',
+      players: {},
+      racers: [],
+      cameraX: 0,
+      hunterActive: false,
+      hunterFired: false,
+      hunterStandDown: false,
+      hunterShotTargetId: null,
+      hunterPauseTimer: 0,
+      hunterFlashTimer: 0,
+      countdownTimer: 0,
+      raceElapsed: 0,
+      winnerId: null,
+      confetti: [],
+      animId: 0,
+    };
+
+    function updateHostQr() {
+      const inp = document.getElementById('inpHostPublicUrl');
+      const customUrl = inp ? inp.value.trim() : '';
+      const baseUrl = customUrl || window.location.href.split('?')[0];
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      const joinUrl = `${baseUrl}${sep}code=${hostRoomCode}`;
+      document.getElementById('hostQrImg').src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(joinUrl)}`;
+    }
+
+    async function startHostMode() {
+      hide('screenRole');
+      show('screenHost');
+      document.getElementById('screenHost').classList.add('flex');
+
+      hostRoomCode = randomCode();
+      document.getElementById('hostCodeBadge').textContent = hostRoomCode;
+      document.getElementById('hostRoomCodeBig').textContent = hostRoomCode;
+
+      const inpUrl = document.getElementById('inpHostPublicUrl');
+      if (inpUrl) inpUrl.addEventListener('input', updateHostQr);
+      updateHostQr();
+
+      const vid = document.getElementById('lobbyBgVideo');
+      if (vid) vid.play().catch(() => {});
+
+      try {
+        await fbPut(`rooms/${hostRoomCode}`, {
+          round: 1,
+          phase: 'LOBBY',
+          winnerId: null,
+          createdAt: Date.now(),
+        });
+        document.getElementById('hostDbStatus').textContent = '● Live verbonden met Firebase';
+        document.getElementById('hostDbStatus').className = 'text-xs font-bold text-emerald-400';
+      } catch (e) {
+        document.getElementById('hostDbStatus').textContent = '⚠️ Offline / lokale testmodus';
+        document.getElementById('hostDbStatus').className = 'text-xs font-bold text-amber-400';
+      }
+
+      hostPollTimer = setInterval(pollHostRoom, 900);
+    }
+
+    async function pollHostRoom() {
+      try {
+        const room = await fbGet(`rooms/${hostRoomCode}`);
+        if (!room || !room.players) return;
+
+        Object.entries(room.players).forEach(([id, remote]) => {
+          const prev = hostState.players[id] || {};
+          const validChoice = remote.choice && Number(remote.choice.round) === hostState.round
+            ? remote.choice
+            : (prev.choice && Number(prev.choice.round) === hostState.round ? prev.choice : null);
+
+          hostState.players[id] = {
+            id,
+            name: remote.name || prev.name || 'Speler',
+            avatar: remote.avatar || prev.avatar || '🐔',
+            score: typeof prev.score === 'number' ? prev.score : (remote.score || 0),
+            lastGained: typeof prev.lastGained === 'number' ? prev.lastGained : (remote.lastGained || 0),
+            choice: validChoice,
+            isDemo: false,
+          };
+        });
+
+        if (hostState.phase === 'LOBBY') {
+          renderHostLobby();
+        } else if (hostState.phase === 'PICK') {
+          renderHostWaiting();
+          checkAllPlayersReady();
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('btnHostAddDemo').addEventListener('click', () => {
+      const names = ['Lisa', 'Sander', 'Emma', 'Daan', 'Sophie', 'Noah'];
+      const name = names[(demoCounter - 1) % names.length];
+      const avatar = AVATARS[(demoCounter) % AVATARS.length];
+      const id = `bot_${demoCounter++}`;
+      hostState.players[id] = {
+        id,
+        name,
+        avatar,
+        score: 0,
+        lastGained: 0,
+        isDemo: true,
+        choice: null,
+      };
+      renderHostLobby();
+    });
+
+    function renderHostLobby() {
+      const list = Object.values(hostState.players);
+      document.getElementById('hostPlayerCount').textContent = list.length;
+      document.getElementById('btnHostStartRound').disabled = list.length === 0;
+      document.getElementById('hostPlayerList').innerHTML = list.length
+        ? list.map((p) => `<span class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-sky-400/50 text-sky-300 font-bold text-sm">${p.avatar || '🐔'} ${p.name}</span>`).join('')
+        : '<span class="text-slate-300 text-sm bg-slate-900/70 px-3 py-1 rounded-xl">Nog niemand binnen...</span>';
+    }
+
+    document.getElementById('btnHostStartRound').addEventListener('click', startHostRound);
+    document.getElementById('btnHostForceRace').addEventListener('click', startHostRace);
+    document.getElementById('btnHostNextRound').addEventListener('click', () => {
+      if (hostState.round >= TOTAL_ROUNDS) {
+        showHostFinal();
+      } else {
+        cancelAnimationFrame(hostState.animId);
+        hostState.round += 1;
+        startHostRound();
+      }
+    });
+    document.getElementById('btnHostNewGame').addEventListener('click', () => {
+      cancelAnimationFrame(hostState.animId);
+      hostState.round = 1;
+      Object.values(hostState.players).forEach((p) => {
+        p.score = 0;
+        p.lastGained = 0;
+      });
+      hide('hostFinal');
+      startHostRound();
+    });
+
+    function showHostFinal() {
+      cancelAnimationFrame(hostState.animId);
+      hostState.phase = 'FINAL';
+      hide('hostRace');
+      hide('hostFinishPanel');
+      show('hostFinal');
+      applySectionBg('hostFinal', ASSETS.bg.final);
+
+      const sorted = [...Object.values(hostState.players)].sort((a, b) => b.score - a.score);
+      const topScore = sorted.length > 0 ? sorted[0].score : 0;
+      const winners = sorted.filter((p) => p.score === topScore);
+
+      document.getElementById('hostHeaderInfo').textContent = 'Einduitslag • De Gouden Kipnugget!';
+      document.getElementById('hostFinalWinnerTitle').textContent = winners.length === 1
+        ? `${winners[0].avatar || '🐔'} ${winners[0].name} wint de Gouden Kipnugget!`
+        : `${winners.map((w) => `${w.avatar || '🐔'} ${w.name}`).join(' & ')} delen de Gouden Kipnugget!`;
+      document.getElementById('hostFinalWinnerSub').textContent =
+        `Met ${topScore} punt${topScore === 1 ? '' : 'en'} ben je de ultieme Kip Racer kampioen!`;
+
+      document.getElementById('hostFinalStandings').innerHTML = sorted.map((p, idx) => `
+        <div class="flex items-center justify-between px-4 py-3 rounded-2xl border-2 ${idx === 0 ? 'bg-amber-400/20 border-amber-400 text-amber-200' : 'bg-slate-900/90 border-slate-700 text-white'}">
+          <div class="flex items-center gap-3">
+            <span class="font-black text-lg w-6 text-center">${idx === 0 ? '🥇' : idx + 1 + '.'}</span>
+            <span class="text-2xl">${p.avatar || '🐔'}</span>
+            <span class="font-bold text-lg">${p.name}</span>
+          </div>
+          <span class="font-mono font-black text-xl text-amber-400">${p.score} pt</span>
+        </div>
+      `).join('');
+
+      fbPatch(`rooms/${hostRoomCode}`, { phase: 'FINAL' }).catch(() => {});
+    }
+
+    async function startHostRound() {
+      hostState.phase = 'PICK';
+      hide('hostLobby');
+      hide('hostRace');
+      hide('hostFinishPanel');
+      hide('hostFinal');
+      show('hostWaiting');
+      applySectionBg('hostWaiting', ASSETS.bg.prepare);
+      document.getElementById('hostHeaderInfo').textContent = `Ronde ${hostState.round} van ${TOTAL_ROUNDS} • Geheime keuzes`;
+
+      Object.values(hostState.players).forEach((p) => {
+        p.choice = null;
+      });
+      renderHostWaiting();
+
+      const resetPatch = {
+        round: hostState.round,
+        phase: 'PICK',
+        winnerId: null,
+      };
+      Object.values(hostState.players).forEach((p) => {
+        if (!p.isDemo) {
+          resetPatch[`players/${p.id}/choice`] = null;
+          resetPatch[`players/${p.id}/score`] = p.score;
+        }
+      });
+      await fbPatch(`rooms/${hostRoomCode}`, resetPatch).catch(() => {});
+
+      const ids = [1, 2, 3, 4, 5, 6];
+      const currentRound = hostState.round;
+      Object.values(hostState.players).forEach((p, idx) => {
+        if (!p.isDemo) return;
+        setTimeout(() => {
+          if (hostState.phase !== 'PICK' || hostState.round !== currentRound) return;
+          const roll = Math.random();
+          let action = 'none';
+          let targets = [];
+          if (roll < 0.34) {
+            action = 'doping';
+            targets = pickDistinctRandom(ids, 2);
+          } else if (roll < 0.62) {
+            action = 'steentjes';
+            targets = pickDistinctRandom(ids, 2);
+          } else if (roll < 0.78) {
+            action = 'roast';
+            targets = [pickRandom(ids)];
+          } else if (roll < 0.90) {
+            action = 'hunter';
+          }
+          p.choice = {
+            round: currentRound,
+            bet: pickRandom(ids),
+            action,
+            targets,
+          };
+          renderHostWaiting();
+          checkAllPlayersReady();
+        }, 700 + idx * 350);
+      });
+    }
+
+    function renderHostWaiting() {
+      const list = Object.values(hostState.players);
+      document.getElementById('hostReadyGrid').innerHTML = list.map((p) => {
+        const done = !!(p.choice && Number(p.choice.round) === hostState.round);
+        return `
+          <div class="px-4 py-3 rounded-2xl border-2 font-bold text-base ${done ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-900 border-slate-600 text-slate-400'}">
+            ${done ? '✅' : '⏳'} ${p.avatar || '🐔'} ${p.name}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function checkAllPlayersReady() {
+      const list = Object.values(hostState.players);
+      if (
+        hostState.phase === 'PICK' &&
+        list.length > 0 &&
+        list.every((p) => !!(p.choice && Number(p.choice.round) === hostState.round))
+      ) {
+        hostState.phase = 'STARTING';
+        setTimeout(startHostRace, 450);
+      }
+    }
+
+    function startHostRace() {
+      cancelAnimationFrame(hostState.animId);
+      hostState.phase = 'COUNTDOWN';
+      hostState.countdownTimer = 2.4;
+      hostState.raceElapsed = 0;
+      hostState.cameraX = 0;
+      hostState.winnerId = null;
+      hostState.confetti = [];
+      hostState.hunterActive = false;
+      hostState.hunterFired = false;
+      hostState.hunterStandDown = false;
+      hostState.hunterShotTargetId = null;
+      hostState.hunterPauseTimer = 0;
+      hostState.hunterFlashTimer = 0;
+
+      fbPatch(`rooms/${hostRoomCode}`, { phase: 'RACE' }).catch(() => {});
+
+      hide('hostWaiting');
+      hide('hostFinishPanel');
+      show('hostRace');
+      document.getElementById('hostRace').classList.add('flex');
+      document.getElementById('hostHeaderInfo').textContent = `Ronde ${hostState.round} van ${TOTAL_ROUNDS} • RACE!`;
+      document.getElementById('hostRaceStatus').textContent = 'Klaar voor de start...';
+      document.getElementById('hostHunterBadge').textContent = 'JAGER: WACHT';
+
+      hostState.racers = CHICKENS.map((c, idx) => ({
+        ...c,
+        laneIndex: idx,
+        x: START_LINE_X,
+        dopingCount: 0,
+        roostered: false,
+        steentjes: false,
+        shotByHunter: false,
+        dnf: false,
+        won: false,
+        stepChance: BASE_STEP_CHANCE,
+        pebbles: Array.from({ length: 14 }, () => ({
+          rx: Math.random() * 0.88 + 0.06,
+          ry: (Math.random() - 0.5) * 0.6,
+          r: 2.5 + Math.random() * 3.5,
+        })),
+      }));
+
+      Object.values(hostState.players).forEach((p) => {
+        const ch = p.choice || { bet: 1, action: 'none', targets: [] };
+        const targets = normalizeTargets(ch);
+        if (ch.action === 'doping') {
+          targets.forEach((id) => {
+            const r = hostState.racers.find((x) => x.id === id);
+            if (r) r.dopingCount += 1;
+          });
+        } else if (ch.action === 'steentjes') {
+          targets.forEach((id) => {
+            const r = hostState.racers.find((x) => x.id === id);
+            if (r) r.steentjes = true;
+          });
+        } else if (ch.action === 'roast') {
+          targets.forEach((id) => {
+            const r = hostState.racers.find((x) => x.id === id);
+            if (r) r.roostered = true;
+          });
+        } else if (ch.action === 'hunter') {
+          hostState.hunterActive = true;
+        }
+      });
+
+      hostState.racers.forEach((r) => {
+        const overdose = r.dopingCount >= 2;
+        r.dnf = overdose || r.roostered;
+        let chance = BASE_STEP_CHANCE;
+        if (r.dopingCount === 1) chance += DOPING_DELTA;
+        if (r.steentjes) chance -= STEENTJES_DELTA;
+        r.stepChance = Math.max(0.15, Math.min(0.95, chance));
+      });
+
+      const box = document.getElementById('hostCanvasBox');
+      const canvas = document.getElementById('raceCanvas');
+      const ctx = canvas.getContext('2d');
+      const resize = () => {
+        canvas.width = box.clientWidth;
+        canvas.height = box.clientHeight;
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      const vpWidthWorld = TRACK_WIDTH / TRACK_SCREENS;
+      let lastTime = performance.now();
+      let tickAcc = 0;
+
+      const tick = () => {
+        if (hostState.phase === 'COUNTDOWN') {
+          hostState.countdownTimer -= TICK_DT;
+          const txt = document.getElementById('hostCountdownText');
+          if (hostState.countdownTimer <= 0) {
+            hide('hostCountdownOverlay');
+            const alive = hostState.racers.filter((r) => !r.dnf);
+            if (alive.length === 0) finishHostRace(null);
+            else {
+              hostState.phase = 'RACING';
+              document.getElementById('hostRaceStatus').textContent = 'Daar gaan ze!!';
+            }
+          } else {
+            show('hostCountdownOverlay');
+            if (hostState.countdownTimer > 1.6) txt.textContent = '3';
+            else if (hostState.countdownTimer > 0.85) txt.textContent = '2';
+            else if (hostState.countdownTimer > 0.25) txt.textContent = '1';
+            else txt.textContent = 'GO!';
+          }
+          return;
+        }
+
+        if (hostState.phase === 'HUNTER_PAUSE') {
+          hostState.hunterPauseTimer -= TICK_DT;
+          hostState.hunterFlashTimer = Math.max(0, hostState.hunterFlashTimer - TICK_DT);
+          if (hostState.hunterPauseTimer <= 0) {
+            hostState.phase = 'RACING';
+            const alive = hostState.racers.filter((r) => !r.dnf);
+            if (alive.length === 0) finishHostRace(null);
+          }
+          return;
+        }
+
+        if (hostState.phase === 'RACING') {
+          hostState.raceElapsed += TICK_DT;
+          document.getElementById('hostRaceTimer').textContent = `${hostState.raceElapsed.toFixed(1)}s`;
+
+          const alive = hostState.racers.filter((r) => !r.dnf);
+          if (alive.length === 0) {
+            finishHostRace(null);
+            return;
+          }
+
+          const hunterTriggerX = START_LINE_X + RUN_DISTANCE * HUNTER_TRIGGER_RATIO;
+          alive.forEach((r) => {
+            if (Math.random() < r.stepChance) {
+              r.x += STEP_SIZE;
+            }
+          });
+
+          alive.sort((a, b) => b.x - a.x);
+          const leader = alive[0];
+
+          if (!hostState.hunterFired && !hostState.hunterStandDown && leader.x >= hunterTriggerX) {
+            if (hostState.hunterActive) {
+              hostState.hunterFired = true;
+              hostState.hunterShotTargetId = leader.id;
+              leader.shotByHunter = true;
+              leader.dnf = true;
+              hostState.phase = 'HUNTER_PAUSE';
+              hostState.hunterPauseTimer = 0.55;
+              hostState.hunterFlashTimer = 0.38;
+              document.getElementById('hostRaceStatus').textContent = `💥 PANG! De Jager schoot Kip #${leader.id} eruit!`;
+              document.getElementById('hostHunterBadge').textContent = 'JAGER: GESCHOTEN!';
+              return;
+            } else {
+              hostState.hunterStandDown = true;
+              document.getElementById('hostHunterBadge').textContent = 'JAGER: GEWEER OMLAAG';
+            }
+          }
+
+          if (leader.x >= FINISH_LINE_X) {
+            leader.x = FINISH_LINE_X;
+            finishHostRace(leader);
+          }
+        }
+
+        if (hostState.phase === 'RESULT') {
+          const h = canvas.height;
+          hostState.confetti.forEach((p) => {
+            p.x += p.vx * TICK_DT;
+            p.y += p.vy * TICK_DT;
+            p.vy += 480 * TICK_DT;
+            p.rot += p.vrot * TICK_DT;
+            p.life -= TICK_DT;
+            if (p.y > h) { p.y = h; p.vy *= -0.3; }
+          });
+          hostState.confetti = hostState.confetti.filter((p) => p.life > 0);
+        }
+      };
+
+      const loop = (now) => {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        tickAcc += dt;
+        while (tickAcc >= TICK_DT) {
+          tick();
+          tickAcc -= TICK_DT;
+        }
+
+        const alive = hostState.racers.filter((r) => !r.dnf);
+        let targetCamX = 0;
+        if (hostState.phase === 'COUNTDOWN') targetCamX = 0;
+        else if (alive.length > 0) targetCamX = Math.max(...alive.map((r) => r.x)) - vpWidthWorld * 0.62;
+        else targetCamX = hostState.winnerId !== null ? TRACK_WIDTH - vpWidthWorld : 0;
+
+        targetCamX = Math.max(0, Math.min(TRACK_WIDTH - vpWidthWorld, targetCamX));
+        hostState.cameraX += (targetCamX - hostState.cameraX) * Math.min(1, dt * 6);
+
+        drawHostCanvas(ctx, canvas.width, canvas.height);
+        hostState.animId = requestAnimationFrame(loop);
+      };
+      hostState.animId = requestAnimationFrame(loop);
+    }
+
+    function spawnHostConfetti(worldX, worldY) {
+      const colors = ['#facc15', '#38bdf8', '#34d399', '#f472b6', '#fb923c', '#ffffff'];
+      for (let i = 0; i < 110; i++) {
+        hostState.confetti.push({
+          x: worldX,
+          y: worldY,
+          vx: (Math.random() - 0.5) * 440,
+          vy: (Math.random() - 0.72) * 380,
+          size: 4 + Math.random() * 6,
+          color: pickRandom(colors),
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 10,
+          life: 4 + Math.random() * 2,
+        });
+      }
+    }
+
+    function drawHostCanvas(ctx, w, h) {
+      ctx.clearRect(0, 0, w, h);
+      const vpWidthWorld = TRACK_WIDTH / TRACK_SCREENS;
+      const scaleX = w / vpWidthWorld;
+      const scaleY = h / TRACK_HEIGHT;
+      const laneSpanWorld = TRACK_LANE_BOTTOM - TRACK_LANE_TOP;
+      const laneHWorld = laneSpanWorld / NUM_CHICKENS;
+      const laneHScreen = laneHWorld * scaleY;
+
+      const toScreenX = (wx) => (wx - hostState.cameraX) * scaleX;
+      const toScreenY = (wy) => wy * scaleY;
+
+      // Racebaan 4263x1080 met fallback
+      const raceBgImg = loadAsset(ASSETS.bg.race);
+      if (raceBgImg) {
+        const bgDrawW = TRACK_WIDTH * scaleX;
+        const bgDrawX = -hostState.cameraX * scaleX;
+        ctx.drawImage(raceBgImg, bgDrawX, 0, bgDrawW, h);
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Steentjes & baanlabels in de 6 banen
+      hostState.racers.forEach((r, idx) => {
+        const laneCenterY = toScreenY(getLaneWorldY(idx));
+        const y0 = laneCenterY - laneHScreen / 2;
+
+        if (!raceBgImg) {
+          ctx.fillStyle = idx % 2 === 0 ? '#111c33' : '#0d1629';
+          ctx.fillRect(0, y0, w, laneHScreen);
+        }
+
+        if (r.steentjes) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1;
+          r.pebbles.forEach((pb) => {
+            const wx = START_LINE_X + pb.rx * RUN_DISTANCE;
+            const sx = toScreenX(wx);
+            if (sx >= -20 && sx <= w + 20) {
+              ctx.beginPath();
+              ctx.arc(sx, laneCenterY + pb.ry * laneHScreen, pb.r, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          });
+        }
+
+        ctx.fillStyle = 'rgba(15,23,42,0.88)';
+        ctx.fillRect(6, y0 + 4, 40, 20);
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(6, y0 + 4, 40, 20);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`#${r.id}`, 26, y0 + 14);
+      });
+
+      // Jager op exacte positie X=3918, Y=90 met grootte 200x200 px in wereldcoördinaten
+      const hunterSX = toScreenX(HUNTER_SPEC.x);
+      const hunterSY = toScreenY(HUNTER_SPEC.y);
+      const hunterSW = HUNTER_SPEC.w * scaleX;
+      const hunterSH = HUNTER_SPEC.h * scaleY;
+
+      if (hunterSX + hunterSW >= -120 && hunterSX <= w + 120) {
+        const hunterImg = loadAsset(ASSETS.hunter.idle);
+        if (hunterImg) {
+          ctx.drawImage(hunterImg, hunterSX, hunterSY, hunterSW, hunterSH);
+        }
+
+        const label = hostState.hunterFired
+          ? 'JAGER: BOEM!'
+          : (hostState.hunterStandDown
+            ? 'GEWEER OMLAAG'
+            : (hostState.hunterActive ? 'JAGER: ACTIEF' : 'JAGER: WACHT'));
+        const badgeX = hunterSX + hunterSW / 2;
+        ctx.fillStyle = hostState.hunterFired ? '#be123c' : (hostState.hunterActive && !hostState.hunterStandDown ? '#881337' : '#1e293b');
+        ctx.strokeStyle = (hostState.hunterFired || (hostState.hunterActive && !hostState.hunterStandDown)) ? '#fb7185' : '#64748b';
+        ctx.lineWidth = 2;
+        ctx.fillRect(badgeX - 54, Math.max(4, hunterSY - 26), 108, 22);
+        ctx.strokeRect(badgeX - 54, Math.max(4, hunterSY - 26), 108, 22);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 10px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, badgeX, Math.max(15, hunterSY - 15));
+      }
+
+      if (hostState.hunterFlashTimer > 0 && hostState.hunterShotTargetId !== null) {
+        const victim = hostState.racers.find((r) => r.id === hostState.hunterShotTargetId);
+        if (victim) {
+          const vx = toScreenX(victim.x);
+          const vy = toScreenY(getLaneWorldY(victim.laneIndex));
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(hunterSX + hunterSW / 2, hunterSY + hunterSH / 2);
+          ctx.lineTo(vx, vy);
+          ctx.stroke();
+        }
+      }
+
+      // Kippen: vaste sprite per status (idle voor start/result, run_*_1 tijdens RACING, geen loop-animatie)
+      hostState.racers.forEach((r) => {
+        const sx = toScreenX(r.x);
+        const sy = toScreenY(getLaneWorldY(r.laneIndex));
+        const isBig = r.dopingCount === 1 && !r.dnf;
+        const rx = isBig ? 21 : 17;
+        const ry = isBig ? 16 : 13;
+
+        ctx.save();
+        ctx.translate(sx, sy);
+
+        let spritePath = '';
+        if (r.shotByHunter) {
+          spritePath = `kip${r.id}_shot.png`;
+        } else if (r.dopingCount >= 2) {
+          spritePath = `kip${r.id}_idle_overdose.png`;
+        } else if (r.roostered) {
+          spritePath = `kip${r.id}_idle_roasted.png`;
+        } else if (hostState.phase === 'RACING' && !r.dnf) {
+          spritePath = r.dopingCount === 1
+            ? `kip${r.id}_run_doping_1.png`
+            : `kip${r.id}_run_normal_1.png`;
+        } else {
+          spritePath = r.dopingCount === 1
+            ? `kip${r.id}_idle_doping.png`
+            : `kip${r.id}_idle_normal.png`;
+        }
+
+        const kipImg = loadAsset(spritePath);
+        if (kipImg) {
+          const size = Math.min(laneHScreen * 0.92, isBig ? 70 : 60);
+          ctx.drawImage(kipImg, -size / 2, -size / 2, size, size);
+        } else {
+          if (r.shotByHunter) { ctx.fillStyle = '#4c0519'; ctx.strokeStyle = '#fb7185'; }
+          else if (r.dopingCount >= 2) { ctx.fillStyle = '#450a0a'; ctx.strokeStyle = '#ef4444'; }
+          else if (r.roostered) { ctx.fillStyle = '#431407'; ctx.strokeStyle = '#f97316'; }
+          else { ctx.fillStyle = r.color; ctx.strokeStyle = '#f8fafc'; }
+
+          ctx.lineWidth = r.won ? 3.5 : 2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = r.dnf ? '#64748b' : '#facc15';
+          ctx.beginPath();
+          ctx.moveTo(rx - 2, -4);
+          ctx.lineTo(rx + 8, 0);
+          ctx.lineTo(rx - 2, 4);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = r.dnf ? '#f8fafc' : '#0f172a';
+          ctx.font = 'bold 12px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(r.dnf ? 'X' : `#${r.id}`, 0, 0.5);
+        }
+
+        const statusText = getChickenStatusText(r);
+        const st = getStatusBadgeStyle(statusText);
+        ctx.font = 'bold 9.5px Fredoka, sans-serif';
+        const tw = ctx.measureText(statusText).width + 12;
+        ctx.fillStyle = st.bg;
+        ctx.strokeStyle = st.border;
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(-tw / 2, -ry - 21, tw, 16);
+        ctx.strokeRect(-tw / 2, -ry - 21, tw, 16);
+        ctx.fillStyle = st.text;
+        ctx.fillText(statusText, 0, -ry - 12.5);
+        ctx.restore();
+      });
+
+      hostState.confetti.forEach((p) => {
+        const sx = toScreenX(p.x);
+        ctx.save();
+        ctx.translate(sx, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+    }
+
+    function finishHostRace(winnerChicken) {
+      hostState.phase = 'RESULT';
+      hostState.winnerId = winnerChicken ? winnerChicken.id : null;
+
+      if (winnerChicken) {
+        winnerChicken.won = true;
+        const canvas = document.getElementById('raceCanvas');
+        const sy = (getLaneWorldY(winnerChicken.laneIndex) / TRACK_HEIGHT) * canvas.height;
+        spawnHostConfetti(winnerChicken.x, sy);
+      }
+
+      const list = Object.values(hostState.players);
+      const actLabels = {
+        doping: '💉 Doping',
+        steentjes: '🪨 Steentjes',
+        roast: '🍗 Roosteren',
+        hunter: '🔫 De Jager',
+        none: '😇 Eerlijk',
+      };
+
+      const scorePatch = { phase: 'RESULT', winnerId: hostState.winnerId };
+      list.forEach((p) => {
+        const ch = p.choice || { bet: 1, action: 'none', targets: [] };
+        let gained = 0;
+        if (hostState.winnerId !== null && ch.bet === hostState.winnerId) {
+          gained = ch.action === 'none' ? 2 : 1;
+          p.score += gained;
+        }
+        p.lastGained = gained;
+        if (!p.isDemo) {
+          scorePatch[`players/${p.id}/score`] = p.score;
+          scorePatch[`players/${p.id}/lastGained`] = gained;
+        }
+      });
+      fbPatch(`rooms/${hostRoomCode}`, scorePatch).catch(() => {});
+
+      const isFinal = hostState.round >= TOTAL_ROUNDS;
+      document.getElementById('hostRaceStatus').textContent = hostState.winnerId
+        ? `🏆 Kip #${hostState.winnerId} heeft deze race gewonnen!`
+        : '😵 Geen winnaar (iedereen DNF)';
+      document.getElementById('hostFinishTitle').textContent = hostState.winnerId
+        ? `🏆 Kip #${hostState.winnerId} heeft deze race gewonnen!`
+        : '😵 Geen winnaar (iedereen DNF)';
+      document.getElementById('hostHeaderInfo').textContent = isFinal
+        ? 'Einduitslag!'
+        : `Uitslag Ronde ${hostState.round} van ${TOTAL_ROUNDS}`;
+
+      document.getElementById('hostResultActions').innerHTML = list.map((p) => {
+        const ch = p.choice || { bet: 1, action: 'none', targets: [] };
+        const t = normalizeTargets(ch);
+        const targetStr = t.length ? ` (${t.map((x) => '#' + x).join(', ')})` : '';
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900 border ${p.lastGained > 0 ? 'border-emerald-400' : 'border-slate-700'} text-xs sm:text-sm">
+            <span class="font-bold text-white flex items-center gap-1.5"><span class="text-lg">${p.avatar || '🐔'}</span> ${p.name}</span>
+            <span class="text-slate-300">Wedde op #${ch.bet} • ${actLabels[ch.action] || ch.action}${targetStr}</span>
+            <span class="font-bold ${p.lastGained > 0 ? 'text-emerald-400' : 'text-slate-500'}">${p.lastGained > 0 ? `+${p.lastGained} pt` : '0 pt'}</span>
+          </div>
+        `;
+      }).join('');
+
+      const sorted = [...list].sort((a, b) => b.score - a.score);
+      document.getElementById('hostScoreboard').innerHTML = sorted.map((p) => `
+        <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/50 text-amber-300 font-bold text-sm">
+          ${p.avatar || '🐔'} ${p.name}: ${p.score} pt
+        </span>
+      `).join('');
+
+      document.getElementById('btnHostNextRound').textContent = isFinal
+        ? 'Einduitslag 🏆'
+        : `Volgende race (${hostState.round + 1}/${TOTAL_ROUNDS}) →`;
+
+      show('hostFinishPanel');
+    }
+
+    /* ============================================================
+       TELEFOON (SPELER) LOGICA
+       ============================================================ */
+    let myPlayerId = randomId();
+    let myRoomCode = '';
+    let myPlayerName = '';
+    let myAvatar = AVATARS[0];
+    let myScore = 0;
+    let myLastRoundPicked = 0;
+    let myPick = { round: 0, bet: 1, action: 'none', targets: [] };
+    let playerPollTimer = null;
+
+    function renderAvatarPicker() {
+      const grid = document.getElementById('playerAvatarGrid');
+      if (!grid) return;
+      grid.innerHTML = AVATARS.map((av) => `
+        <button type="button" data-av="${av}" class="btn-tap aspect-square rounded-xl text-2xl flex items-center justify-center border-2 cursor-pointer ${myAvatar === av ? 'bg-amber-400/25 border-amber-400 scale-105' : 'bg-slate-900 border-slate-700 hover:border-slate-500'}">
+          ${av}
+        </button>
+      `).join('');
+      grid.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          myAvatar = btn.dataset.av;
+          renderAvatarPicker();
+        });
+      });
+    }
+
+    function startPlayerMode(prefillCode) {
+      hide('screenRole');
+      show('screenPlayer');
+      document.getElementById('screenPlayer').classList.add('flex');
+      renderAvatarPicker();
+      if (prefillCode) document.getElementById('inpRoomCode').value = prefillCode;
+    }
+
+    document.getElementById('btnPlayerConnect').addEventListener('click', async () => {
+      const nameInput = document.getElementById('inpPlayerName').value.trim();
+      const code = document.getElementById('inpRoomCode').value.trim().toUpperCase();
+      const errEl = document.getElementById('playerJoinError');
+      const btn = document.getElementById('btnPlayerConnect');
+
+      myPlayerName = nameInput || 'Speler';
+      if (code.length < 4) {
+        errEl.textContent = 'Vul de 4-letter kamercode van het TV-scherm in.';
+        show('playerJoinError');
+        return;
+      }
+
+      hide('playerJoinError');
+      btn.disabled = true;
+      btn.textContent = 'Verbinden...';
+
+      try {
+        const room = await fbGet(`rooms/${code}`);
+        if (!room) {
+          errEl.textContent = `Kamercode "${code}" niet gevonden. Staat het TV-scherm open?`;
+          show('playerJoinError');
+          btn.disabled = false;
+          btn.textContent = 'Verbinden met TV ✓';
+          return;
+        }
+
+        myRoomCode = code;
+        await fbPut(`rooms/${myRoomCode}/players/${myPlayerId}`, {
+          name: myPlayerName,
+          avatar: myAvatar,
+          score: 0,
+          lastGained: 0,
+          choice: null,
+        });
+
+        hide('playerJoin');
+        show('playerWait');
+        document.getElementById('playerWaitEmoji').textContent = myAvatar;
+        document.getElementById('playerWaitTitle').textContent = `Welkom, ${myPlayerName}!`;
+        document.getElementById('playerWaitSub').textContent = 'Kijk naar het grote scherm. De ronde begint zo!';
+
+        playerPollTimer = setInterval(pollPlayerRoom, 900);
+      } catch (e) {
+        errEl.textContent = 'Kon niet verbinden met Firebase. Controleer je internet of de database-regels.';
+        show('playerJoinError');
+        btn.disabled = false;
+        btn.textContent = 'Verbinden met TV ✓';
+      }
+    });
+
+    async function pollPlayerRoom() {
+      try {
+        const room = await fbGet(`rooms/${myRoomCode}`);
+        if (!room) return;
+
+        const me = room.players && room.players[myPlayerId];
+        if (me && typeof me.score === 'number') {
+          myScore = me.score;
+          document.getElementById('playerScoreText').textContent = myScore;
+        }
+
+        if (room.phase === 'PICK' && myLastRoundPicked !== room.round) {
+          myLastRoundPicked = room.round;
+          myPick = { round: room.round, bet: 1, action: 'none', targets: [] };
+          document.getElementById('playerRoundLabel').textContent = `Ronde ${room.round}`;
+          document.getElementById('playerNameBadge').textContent = `${myAvatar} ${myPlayerName}`;
+          hide('playerWait');
+          hide('playerResult');
+          hide('playerGoBadge');
+          hide('playerPickError');
+          show('playerPick');
+          renderPlayerPickUI();
+        } else if (room.phase === 'RACE') {
+          hide('playerPick');
+          hide('playerResult');
+          show('playerWait');
+          const betChicken = CHICKENS.find((c) => c.id === myPick.bet) || CHICKENS[0];
+          document.getElementById('playerWaitEmoji').textContent = '🏁';
+          document.getElementById('playerWaitTitle').textContent = `De race is onderweg!`;
+          document.getElementById('playerWaitSub').textContent = `Kijk snel naar het TV-scherm!`;
+          const goBadge = document.getElementById('playerGoBadge');
+          goBadge.textContent = `GO KIP #${betChicken.id}!`;
+          goBadge.style.background = betChicken.color;
+          show('playerGoBadge');
+        } else if (room.phase === 'RESULT') {
+          hide('playerPick');
+          hide('playerWait');
+          show('playerResult');
+          const winnerId = room.winnerId;
+          document.getElementById('playerResultEmoji').textContent =
+            winnerId !== null && myPick.bet === winnerId ? '🏆' : '🏁';
+          document.getElementById('playerResultTitle').textContent =
+            winnerId !== null
+              ? `Kip #${winnerId} heeft deze race gewonnen!`
+              : 'Geen winnaar deze race!';
+          document.getElementById('playerResultSub').textContent =
+            'Wacht tot de host doorgaat naar de volgende stap.';
+
+          const allPlayers = room.players ? Object.values(room.players) : [];
+          allPlayers.sort((a, b) => (b.score || 0) - (a.score || 0));
+          document.getElementById('playerResultScores').innerHTML = allPlayers.map((pl, idx) => {
+            const g = typeof pl.lastGained === 'number' ? pl.lastGained : 0;
+            return `
+            <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-900 border ${g > 0 ? 'border-emerald-400' : (idx === 0 ? 'border-amber-400' : 'border-slate-700')} text-sm">
+              <span class="font-bold text-white flex items-center gap-2">
+                <span class="text-lg">${pl.avatar || '🐔'}</span>
+                <span>${pl.name || 'Speler'}</span>
+              </span>
+              <span class="flex items-center gap-2">
+                <span class="text-xs font-bold ${g > 0 ? 'text-emerald-400' : 'text-slate-500'}">${g > 0 ? `+${g} pt` : '0 pt'}</span>
+                <span class="font-mono font-bold text-amber-400">${pl.score || 0} tot.</span>
+              </span>
+            </div>
+          `;
+          }).join('');
+        } else if (room.phase === 'FINAL') {
+          hide('playerPick');
+          hide('playerWait');
+          show('playerResult');
+          const allPlayers = room.players ? Object.values(room.players) : [];
+          allPlayers.sort((a, b) => (b.score || 0) - (a.score || 0));
+          const top = allPlayers[0];
+          document.getElementById('playerResultEmoji').textContent = '🍗';
+          document.getElementById('playerResultTitle').textContent = top
+            ? `${top.avatar || '🐔'} ${top.name} wint de Gouden Kipnugget!`
+            : 'Einduitslag!';
+          document.getElementById('playerResultSub').textContent = 'Eindstand na alle 5 ronden:';
+          document.getElementById('playerResultScores').innerHTML = allPlayers.map((pl, idx) => `
+            <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-900 border ${idx === 0 ? 'border-amber-400' : 'border-slate-700'} text-sm">
+              <span class="font-bold text-white flex items-center gap-2">
+                <span>${idx === 0 ? '🥇' : idx + 1 + '.'}</span>
+                <span class="text-lg">${pl.avatar || '🐔'}</span>
+                <span>${pl.name || 'Speler'}</span>
+              </span>
+              <span class="font-mono font-bold text-amber-400">${pl.score || 0} pt</span>
+            </div>
+          `).join('');
+        }
+      } catch (e) {}
+    }
+
+    function renderPlayerPickUI() {
+      const betGrid = document.getElementById('playerBetGrid');
+      betGrid.innerHTML = CHICKENS.map((c) => `
+        <button data-bet="${c.id}" class="btn-tap py-3 rounded-xl font-bold text-base border-2 ${myPick.bet === c.id ? 'border-white text-slate-950' : 'border-slate-600 bg-slate-900 text-white'}"
+          style="${myPick.bet === c.id ? `background:${c.color}` : ''}">
+          #${c.id}
+        </button>
+      `).join('');
+      betGrid.querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', () => {
+          myPick.bet = Number(b.dataset.bet);
+          renderPlayerPickUI();
+        });
+      });
+
+      document.querySelectorAll('.p-act').forEach((b) => {
+        const active = b.dataset.act === myPick.action;
+        b.classList.toggle('border-sky-400', active);
+        b.classList.toggle('bg-sky-500/20', active);
+        b.classList.toggle('border-slate-600', !active);
+        b.onclick = () => {
+          const next = b.dataset.act;
+          myPick.action = next;
+          if (next === 'doping' || next === 'steentjes') {
+            myPick.targets = myPick.targets.length === 2 ? myPick.targets : [1, 2];
+          } else if (next === 'roast') {
+            myPick.targets = [myPick.targets[0] || 1];
+          } else {
+            myPick.targets = [];
+          }
+          hide('playerPickError');
+          renderPlayerPickUI();
+        };
+      });
+
+      const targetWrap = document.getElementById('playerTargetWrap');
+      const needed = (myPick.action === 'doping' || myPick.action === 'steentjes') ? 2 : (myPick.action === 'roast' ? 1 : 0);
+      if (needed > 0) {
+        show('playerTargetWrap');
+        document.getElementById('playerTargetTitle').textContent =
+          myPick.action === 'doping'
+            ? '3. Welke 2 kippen krijgen doping?'
+            : myPick.action === 'steentjes'
+              ? '3. Welke 2 banen krijgen steentjes?'
+              : '3. Welke kip rooster je?';
+        document.getElementById('playerTargetCount').textContent = `${myPick.targets.length} / ${needed}`;
+        const tg = document.getElementById('playerTargetGrid');
+        tg.innerHTML = CHICKENS.map((c) => {
+          const selected = myPick.targets.includes(c.id);
+          return `
+            <button data-t="${c.id}" class="btn-tap py-2.5 rounded-xl font-bold border-2 ${selected ? 'border-white bg-sky-500 text-slate-950' : 'border-slate-600 bg-slate-900 text-white'}">
+              ${myPick.action === 'steentjes' ? 'Baan ' : '#'}${c.id}
+            </button>
+          `;
+        }).join('');
+        tg.querySelectorAll('button').forEach((b) => {
+          b.addEventListener('click', () => {
+            const id = Number(b.dataset.t);
+            if (needed === 1) {
+              myPick.targets = [id];
+            } else if (myPick.targets.includes(id)) {
+              myPick.targets = myPick.targets.filter((x) => x !== id);
+            } else if (myPick.targets.length < 2) {
+              myPick.targets = [...myPick.targets, id].sort((a, b) => a - b);
+            } else {
+              myPick.targets = [myPick.targets[1], id].sort((a, b) => a - b);
+            }
+            renderPlayerPickUI();
+          });
+        });
+      } else {
+        hide('playerTargetWrap');
+      }
+    }
+
+    document.getElementById('btnPlayerSubmit').addEventListener('click', async () => {
+      const needed = (myPick.action === 'doping' || myPick.action === 'steentjes') ? 2 : (myPick.action === 'roast' ? 1 : 0);
+      if (myPick.targets.length !== needed) {
+        const err = document.getElementById('playerPickError');
+        err.textContent = needed === 2
+          ? 'Kies eerst precies 2 verschillende kippen/banen.'
+          : 'Kies eerst 1 kip om te roosteren.';
+        show('playerPickError');
+        return;
+      }
+      hide('playerPickError');
+      try {
+        await fbPut(`rooms/${myRoomCode}/players/${myPlayerId}/choice`, myPick);
+      } catch (e) {}
+      hide('playerPick');
+      hide('playerGoBadge');
+      show('playerWait');
+      document.getElementById('playerWaitEmoji').textContent = '🤐';
+      document.getElementById('playerWaitTitle').textContent = 'Keuze verstuurd!';
+      document.getElementById('playerWaitSub').textContent = 'Wacht tot de rest klaar is...';
+    });
+  </script>
+</body>
+</html>
