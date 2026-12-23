@@ -71,17 +71,8 @@
     </header>
 
     <main class="flex-1 max-w-6xl w-full mx-auto p-4 flex flex-col justify-center gap-4">
-      <!-- Host Fase 1: Lobby & QR (bg_prepare.mp4 op achtergrond, UI bovenin) -->
-      <section id="hostLobby" class="relative overflow-hidden bg-slate-800 border-2 border-slate-700 rounded-3xl p-5 sm:p-6 shadow-2xl min-h-[520px] flex flex-col justify-start">
-        <video
-          id="lobbyBgVideo"
-          src="bg_prepare.mp4"
-          autoplay
-          loop
-          muted
-          playsinline
-          class="absolute inset-0 w-full h-full object-cover pointer-events-none"
-        ></video>
+      <!-- Host Fase 1: Lobby & QR (bg_lobby.png op achtergrond, UI bovenin) -->
+      <section id="hostLobby" class="relative overflow-hidden bg-slate-800 border-2 border-slate-700 rounded-3xl p-5 sm:p-6 shadow-2xl min-h-[520px] flex flex-col justify-start" style="background-size: cover; background-position: center;">
         <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/45 to-slate-950/20 pointer-events-none"></div>
 
         <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
@@ -128,14 +119,26 @@
       </section>
 
       <!-- Host Fase 2: Wachten op geheime keuzes -->
-      <section id="hostWaiting" class="hidden bg-slate-800 border-2 border-slate-700 rounded-3xl p-8 text-center shadow-2xl" style="background-size: cover; background-position: center;">
-        <div class="text-5xl mb-3">🤫</div>
-        <h3 class="text-3xl font-bold text-white mb-2">Kies in het geheim op je telefoon!</h3>
-        <p class="text-slate-300 mb-6">Zodra <strong>iedereen</strong> heeft ingestuurd, start de race automatisch.</p>
-        <div id="hostReadyGrid" class="flex flex-wrap justify-center gap-3 mb-6"></div>
-        <button id="btnHostForceRace" class="btn-tap px-6 py-3 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold border border-slate-500 cursor-pointer">
-          Race nu forceren (niet-gekozen = eerlijk)
-        </button>
+      <section id="hostWaiting" class="hidden relative overflow-hidden bg-slate-800 border-2 border-slate-700 rounded-3xl p-8 text-center shadow-2xl">
+        <video
+          id="waitingBgVideo"
+          src="bg_prepare.mp4"
+          autoplay
+          loop
+          muted
+          playsinline
+          class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        ></video>
+        <div class="absolute inset-0 bg-slate-950/65 pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="text-5xl mb-3">🤫</div>
+          <h3 class="text-3xl font-bold text-white mb-2">Kies in het geheim op je telefoon!</h3>
+          <p class="text-slate-300 mb-6">Zodra <strong>iedereen</strong> heeft ingestuurd, start de race automatisch.</p>
+          <div id="hostReadyGrid" class="flex flex-wrap justify-center gap-3 mb-6"></div>
+          <button id="btnHostForceRace" class="btn-tap px-6 py-3 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold border border-slate-500 cursor-pointer">
+            Race nu forceren (niet-gekozen = eerlijk)
+          </button>
+        </div>
       </section>
 
       <!-- Host Fase 3 & 4: De Race -->
@@ -327,9 +330,9 @@
     // Facelift fase 1: statische sprites zonder 4-frame ren-animatie
     const ASSETS = {
       bg: {
-        lobbyVideo: 'bg_prepare.mp4',
-        prepare: 'bg_prepare.png',
-        race: 'bg_race.jpg',
+        lobby: 'bg_lobby.png',
+        prepareVideo: 'bg_prepare.mp4',
+        race: 'bg_race.png',
         final: 'bg_final.png',
       },
       hunter: {
@@ -345,7 +348,10 @@
         img.loaded = false;
         img.failed = false;
         img.onload = () => { img.loaded = true; };
-        img.onerror = () => { img.failed = true; };
+        img.onerror = () => {
+          img.failed = true;
+          console.warn('Asset niet gevonden op GitHub (check bestandsnaam/hoofdletters):', src);
+        };
         img.src = src;
         imageCache[src] = img;
       }
@@ -353,7 +359,7 @@
       return cached.loaded && !cached.failed ? cached : null;
     }
 
-    loadAsset(ASSETS.bg.prepare);
+    loadAsset(ASSETS.bg.lobby);
     loadAsset(ASSETS.bg.race);
     loadAsset(ASSETS.bg.final);
     loadAsset(ASSETS.hunter.idle);
@@ -370,9 +376,13 @@
     function applySectionBg(sectionId, assetUrl) {
       const el = document.getElementById(sectionId);
       if (!el) return;
-      const img = loadAsset(assetUrl);
-      if (img) {
+      const setBg = () => {
         el.style.backgroundImage = `linear-gradient(rgba(15,23,42,0.45), rgba(15,23,42,0.6)), url('${assetUrl}')`;
+      };
+      if (loadAsset(assetUrl)) {
+        setBg();
+      } else if (imageCache[assetUrl]) {
+        imageCache[assetUrl].addEventListener('load', setBg, { once: true });
       }
     }
 
@@ -520,9 +530,7 @@
       const inpUrl = document.getElementById('inpHostPublicUrl');
       if (inpUrl) inpUrl.addEventListener('input', updateHostQr);
       updateHostQr();
-
-      const vid = document.getElementById('lobbyBgVideo');
-      if (vid) vid.play().catch(() => {});
+      applySectionBg('hostLobby', ASSETS.bg.lobby);
 
       try {
         await fbPut(`rooms/${hostRoomCode}`, {
@@ -660,7 +668,8 @@
       hide('hostFinishPanel');
       hide('hostFinal');
       show('hostWaiting');
-      applySectionBg('hostWaiting', ASSETS.bg.prepare);
+      const waitVid = document.getElementById('waitingBgVideo');
+      if (waitVid) waitVid.play().catch(() => {});
       document.getElementById('hostHeaderInfo').textContent = `Ronde ${hostState.round} van ${TOTAL_ROUNDS} • Geheime keuzes`;
 
       Object.values(hostState.players).forEach((p) => {
@@ -1020,12 +1029,12 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(`#${r.id}`, 26, y0 + 14);
       });
-
-      // Jager op exacte positie X=3918, Y=90 met grootte 200x200 px in wereldcoördinaten
+      // Jager op exacte positie X=3918, Y=90 met vaste 1:1 verhouding (niet gestretched)
       const hunterSX = toScreenX(HUNTER_SPEC.x);
       const hunterSY = toScreenY(HUNTER_SPEC.y);
-      const hunterSW = HUNTER_SPEC.w * scaleX;
-      const hunterSH = HUNTER_SPEC.h * scaleY;
+      const hunterScale = scaleY;
+      const hunterSW = HUNTER_SPEC.w * hunterScale;
+      const hunterSH = HUNTER_SPEC.h * hunterScale;
 
       if (hunterSX + hunterSW >= -120 && hunterSX <= w + 120) {
         const hunterImg = loadAsset(ASSETS.hunter.idle);
