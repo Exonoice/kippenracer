@@ -327,7 +327,7 @@
 
     const AVATARS = ['🐔', '🦊', '🐼', '🐸', '🦁', '🦄', '🐧', '🐙', '🦖', '🐮', '🐷', '🦉'];
 
-    // Facelift fase 1: statische sprites zonder 4-frame ren-animatie
+    // Facelift: jager-sprites actief, statische kip-sprites (met hobbelbeweging tijdens RACING)
     const ASSETS = {
       bg: {
         lobby: 'bg_lobby.png',
@@ -337,6 +337,9 @@
       },
       hunter: {
         idle: 'hunter_idle.png',
+        aim: 'hunter_aim.png',
+        shoot: 'hunter_shoot.png',
+        down: 'hunter_down.png',
       },
     };
 
@@ -362,7 +365,7 @@
     loadAsset(ASSETS.bg.lobby);
     loadAsset(ASSETS.bg.race);
     loadAsset(ASSETS.bg.final);
-    loadAsset(ASSETS.hunter.idle);
+    Object.values(ASSETS.hunter).forEach(loadAsset);
 
     for (let id = 1; id <= NUM_CHICKENS; id++) {
       ['normal', 'doping', 'overdose', 'roasted'].forEach((st) => {
@@ -783,6 +786,7 @@
         dnf: false,
         won: false,
         stepChance: BASE_STEP_CHANCE,
+        bouncePhase: Math.random() * Math.PI * 2,
         pebbles: Array.from({ length: 14 }, () => ({
           rx: Math.random() * 0.88 + 0.06,
           ry: (Math.random() - 0.5) * 0.6,
@@ -883,6 +887,7 @@
           alive.forEach((r) => {
             if (Math.random() < r.stepChance) {
               r.x += STEP_SIZE;
+              r.bouncePhase += 0.55;
             }
           });
 
@@ -938,12 +943,13 @@
         }
 
         const alive = hostState.racers.filter((r) => !r.dnf);
+        const vpWidthWorldNow = canvas.height > 0 ? canvas.width * (TRACK_HEIGHT / canvas.height) : (TRACK_WIDTH / TRACK_SCREENS);
         let targetCamX = 0;
         if (hostState.phase === 'COUNTDOWN') targetCamX = 0;
-        else if (alive.length > 0) targetCamX = Math.max(...alive.map((r) => r.x)) - vpWidthWorld * 0.62;
-        else targetCamX = hostState.winnerId !== null ? TRACK_WIDTH - vpWidthWorld : 0;
+        else if (alive.length > 0) targetCamX = Math.max(...alive.map((r) => r.x)) - vpWidthWorldNow * 0.62;
+        else targetCamX = hostState.winnerId !== null ? TRACK_WIDTH - vpWidthWorldNow : 0;
 
-        targetCamX = Math.max(0, Math.min(TRACK_WIDTH - vpWidthWorld, targetCamX));
+        targetCamX = Math.max(0, Math.min(TRACK_WIDTH - vpWidthWorldNow, targetCamX));
         hostState.cameraX += (targetCamX - hostState.cameraX) * Math.min(1, dt * 6);
 
         drawHostCanvas(ctx, canvas.width, canvas.height);
@@ -971,9 +977,9 @@
 
     function drawHostCanvas(ctx, w, h) {
       ctx.clearRect(0, 0, w, h);
-      const vpWidthWorld = TRACK_WIDTH / TRACK_SCREENS;
-      const scaleX = w / vpWidthWorld;
+      // Uniforme schaal op hoogte zodat bg_race.png (4263x1080) nooit wordt gestretched
       const scaleY = h / TRACK_HEIGHT;
+      const scaleX = scaleY;
       const laneSpanWorld = TRACK_LANE_BOTTOM - TRACK_LANE_TOP;
       const laneHWorld = laneSpanWorld / NUM_CHICKENS;
       const laneHScreen = laneHWorld * scaleY;
@@ -1037,7 +1043,12 @@
       const hunterSH = HUNTER_SPEC.h * hunterScale;
 
       if (hunterSX + hunterSW >= -120 && hunterSX <= w + 120) {
-        const hunterImg = loadAsset(ASSETS.hunter.idle);
+        const hunterSpriteUrl = hostState.hunterFired
+          ? ASSETS.hunter.shoot
+          : (hostState.hunterStandDown
+            ? ASSETS.hunter.down
+            : (hostState.hunterActive ? ASSETS.hunter.aim : ASSETS.hunter.idle));
+        const hunterImg = loadAsset(hunterSpriteUrl) || loadAsset(ASSETS.hunter.idle);
         if (hunterImg) {
           ctx.drawImage(hunterImg, hunterSX, hunterSY, hunterSW, hunterSH);
         }
@@ -1074,10 +1085,13 @@
         }
       }
 
-      // Kippen: vaste sprite per status (idle voor start/result, run_*_1 tijdens RACING, geen loop-animatie)
+      // Kippen: 2x groter, zonder statustekst erboven, met kleine hobbelbeweging tijdens RACING
       hostState.racers.forEach((r) => {
         const sx = toScreenX(r.x);
-        const sy = toScreenY(getLaneWorldY(r.laneIndex));
+        const bounce = (!r.dnf && hostState.phase === 'RACING')
+          ? Math.sin(r.bouncePhase || 0) * (6 * scaleY)
+          : (r.won ? -Math.abs(Math.sin(performance.now() * 0.012)) * (14 * scaleY) : 0);
+        const sy = toScreenY(getLaneWorldY(r.laneIndex)) + bounce;
         const isBig = r.dopingCount === 1 && !r.dnf;
         const rx = isBig ? 21 : 17;
         const ry = isBig ? 16 : 13;
@@ -1104,7 +1118,7 @@
 
         const kipImg = loadAsset(spritePath);
         if (kipImg) {
-          const size = Math.min(laneHScreen * 0.92, isBig ? 70 : 60);
+          const size = Math.min(laneHScreen * 1.84, isBig ? 140 : 120);
           ctx.drawImage(kipImg, -size / 2, -size / 2, size, size);
         } else {
           if (r.shotByHunter) { ctx.fillStyle = '#4c0519'; ctx.strokeStyle = '#fb7185'; }
@@ -1133,17 +1147,6 @@
           ctx.fillText(r.dnf ? 'X' : `#${r.id}`, 0, 0.5);
         }
 
-        const statusText = getChickenStatusText(r);
-        const st = getStatusBadgeStyle(statusText);
-        ctx.font = 'bold 9.5px Fredoka, sans-serif';
-        const tw = ctx.measureText(statusText).width + 12;
-        ctx.fillStyle = st.bg;
-        ctx.strokeStyle = st.border;
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(-tw / 2, -ry - 21, tw, 16);
-        ctx.strokeRect(-tw / 2, -ry - 21, tw, 16);
-        ctx.fillStyle = st.text;
-        ctx.fillText(statusText, 0, -ry - 12.5);
         ctx.restore();
       });
 
