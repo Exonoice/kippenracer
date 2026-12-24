@@ -180,6 +180,11 @@
               </div>
               <div id="hostResultActions" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm"></div>
               <div id="hostScoreboard" class="flex flex-wrap justify-center md:justify-start gap-2 pt-2 border-t border-slate-700/80"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Host Fase 5: Einduitslag (fullscreen bg_final.png) -->
       <section id="hostFinal" class="hidden relative w-full h-full flex-1 flex-col items-center justify-center p-6 sm:p-10 text-center overflow-y-auto bg-slate-950 bg-cover bg-center bg-no-repeat">
         <div class="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/35 to-amber-950/65 pointer-events-none"></div>
@@ -308,93 +313,6 @@
       </section>
     </div>
   </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Kies jouw avatar</label>
-          <div id="playerAvatarGrid" class="grid grid-cols-6 gap-2"></div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Kamercode (van TV)</label>
-          <input id="inpRoomCode" type="text" maxlength="6" placeholder="ABCD" autocapitalize="characters"
-            class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-600 text-amber-300 font-mono text-2xl font-bold tracking-widest uppercase text-center focus:outline-none focus:border-amber-400" />
-        </div>
-      </div>
-
-      <p id="playerJoinError" class="hidden text-sm text-rose-400 font-bold mb-3 text-center"></p>
-
-      <button id="btnPlayerConnect" class="btn-tap w-full py-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xl shadow-lg cursor-pointer">
-        Verbinden met TV ✓
-      </button>
-    </section>
-
-    <section id="playerWait" class="hidden bg-slate-800 border-2 border-slate-700 rounded-3xl p-8 text-center shadow-2xl">
-      <div class="text-5xl mb-3" id="playerWaitEmoji">⏳</div>
-      <h2 class="text-2xl font-bold text-white mb-2" id="playerWaitTitle">Verbonden!</h2>
-      <p class="text-slate-300" id="playerWaitSub">Kijk naar het grote scherm. De ronde begint zo!</p>
-      <div id="playerGoBadge" class="hidden mt-5 px-5 py-3 rounded-2xl text-2xl font-black text-slate-950 shadow-lg">
-        GO KIP #1!
-      </div>
-      <div class="mt-6 inline-block px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-400 font-bold">
-        Jouw score: <span id="playerScoreText">0</span> pt
-      </div>
-    </section>
-
-    <section id="playerPick" class="hidden bg-slate-800 border-2 border-sky-500/50 rounded-3xl p-5 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-4">
-        <span class="text-xs font-bold uppercase text-amber-400" id="playerRoundLabel">Ronde 1</span>
-        <span class="text-xs font-bold text-sky-400" id="playerNameBadge">Speler</span>
-      </div>
-
-      <h3 class="text-base font-bold text-white mb-2">1. Op welke kip wed je?</h3>
-      <div id="playerBetGrid" class="grid grid-cols-3 gap-2 mb-5"></div>
-
-      <h3 class="text-base font-bold text-white mb-2">2. Jouw geheime actie:</h3>
-      <div class="grid grid-cols-2 gap-2 mb-4" id="playerActionGrid">
-        <button data-act="doping" class="p-act btn-tap p-3 rounded-xl border-2 border-slate-600 bg-slate-900/70 text-left">
-          <div class="font-bold text-emerald-400 text-sm">💉 Doping (2)</div>
-          <div class="text-[11px] text-slate-400">+6% kans (2x = dood)</div>
-        </button>
-        <button data-act="steentjes" class="p-act btn-tap p-3 rounded-xl border-2 border-slate-600 bg-slate-900/70 text-left">
-          <div class="font-bold text-slate-200 text-sm">🪨 Steentjes (2)</div>
-          <div class="text-[11px] text-slate-400">-5,5% kans op 2 banen</div>
-        </button>
-        <button data-act="roast" class="p-act btn-tap p-3 rounded-xl border-2 border-slate-600 bg-slate-900/70 text-left">
-          <div class="font-bold text-orange-400 text-sm">🍗 Roosteren (1)</div>
-          <div class="text-[11px] text-slate-400">Direct DNF bij start</div>
-        </button>
-        <button data-act="hunter" class="p-act btn-tap p-3 rounded-xl border-2 border-slate-600 bg-slate-900/70 text-left">
-          <div class="font-bold text-rose-400 text-sm">🔫 De Jager</div>
-          <div class="text-[11px] text-slate-400">Schiet #1 vlak voor finish</div>
-        </button>
-        <button data-act="none" class="p-act col-span-2 btn-tap p-3 rounded-xl border-2 border-slate-600 bg-slate-900/70 text-left">
-          <div class="font-bold text-amber-300 text-sm">😇 Ik doe eerlijk (+2 pt bij winst!)</div>
-          <div class="text-[11px] text-slate-400">Geen sabotage deze ronde — win je toch? Dubbele punten!</div>
-        </button>
-      </div>
-
-      <div id="playerTargetWrap" class="hidden mb-4">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-base font-bold text-sky-300" id="playerTargetTitle">3. Kies 2 kippen:</h3>
-          <span class="text-xs font-bold text-sky-400" id="playerTargetCount">0 / 2</span>
-        </div>
-        <div id="playerTargetGrid" class="grid grid-cols-3 gap-2"></div>
-      </div>
-
-      <p id="playerPickError" class="hidden text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 mb-3 text-center"></p>
-
-      <button id="btnPlayerSubmit" class="btn-tap w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xl shadow-lg cursor-pointer">
-        Stuur geheime keuze in ✓
-      </button>
-    </section>
-
-    <section id="playerResult" class="hidden bg-slate-800 border-2 border-amber-400/60 rounded-3xl p-6 shadow-2xl">
-      <div class="text-center mb-5">
-        <div class="text-5xl mb-2" id="playerResultEmoji">🏆</div>
-        <h2 class="text-2xl font-bold text-amber-400" id="playerResultTitle">Kip #1 heeft deze race gewonnen!</h2>
-        <p class="text-xs text-slate-300 mt-1" id="playerResultSub">Wacht tot de host op "Volgende race" drukt.</p>
-      </div>
-      <div class="space-y-2 mb-4" id="playerResultScores"></div>
-    </section>
-  </div>
 
   <script>
     const FIREBASE_DB_URL = "https://kippenracer-default-rtdb.europe-west1.firebasedatabase.app";
@@ -410,6 +328,15 @@
     const TRACK_HEIGHT = 1080;
     const TRACK_LANE_TOP = 248;
     const TRACK_LANE_BOTTOM = 842;
+    const START_LINE_X = 348;
+    const FINISH_LINE_X = 3982;
+    const RUN_DISTANCE = FINISH_LINE_X - START_LINE_X;
+    const HUNTER_TRIGGER_RATIO = 0.955;
+    const HUNTER_SPEC = { x: 3918, y: 90, w: 200, h: 200 };
+    const STEP_SIZE = 7.8;
+    const BASE_STEP_CHANCE = 0.52;
+    const DOPING_DELTA = 0.06;
+    const STEENTJES_DELTA = 0.055;
     // 16 custom avatar PNG's (avatar_1.png t/m avatar_16.png) met emoji-fallback
     const AVATARS = Array.from({ length: 16 }, (_, i) => `avatar_${i + 1}.png`);
     const AVATAR_FALLBACKS = ['🐔', '🦊', '🐼', '🐸', '🦁', '🦄', '🐧', '🐙', '🦖', '🐮', '🐷', '🦉', '🐻', '🐯', '🐵', '🐶'];
