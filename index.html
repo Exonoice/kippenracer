@@ -15,10 +15,27 @@
       -webkit-tap-highlight-color: transparent;
     }
     .btn-tap {
-      transition: transform 0.08s ease, filter 0.15s ease;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
     }
     .btn-tap:active {
-      transform: scale(0.96);
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 2px 0 rgba(28, 16, 8, 0.9) !important;
+    }
+    /* Kippenracer winter-cartoon kaart & knoppen */
+    .kr-card {
+      background: rgba(254, 249, 238, 0.92);
+      color: #29180d;
+      border: 4px solid #3f2210;
+      box-shadow: 0 8px 0 #3f2210, 0 18px 36px rgba(15, 23, 42, 0.45);
+    }
+    .kr-btn {
+      border: 3px solid #3f2210;
+      box-shadow: 0 5px 0 #3f2210;
+    }
+    .kr-title {
+      color: #fbbf24;
+      -webkit-text-stroke: 1.5px #3f2210;
+      text-shadow: 0 3px 0 #3f2210;
     }
     canvas {
       display: block;
@@ -33,17 +50,17 @@
        SCHERM 0: KIEZEN — TV / LAPTOP (HOST) OF TELEFOON (SPELER)
        ========================================================= -->
   <div id="screenRole" class="relative flex-1 min-h-screen flex flex-col items-center justify-end p-6 sm:p-10 bg-slate-950 bg-cover bg-center bg-no-repeat overflow-hidden">
-    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent pointer-events-none"></div>
     <div class="relative z-10 max-w-lg w-full text-center pb-4 sm:pb-8">
-      <p class="text-slate-100 text-base sm:text-lg mb-5 drop-shadow">
-        Speel live op het grote scherm met iedereen op zijn <strong>eigen telefoon</strong> via Firebase!
+      <p class="text-white text-base sm:text-lg font-semibold mb-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+        Speel live op het grote scherm met iedereen op zijn <strong>eigen telefoon</strong>!
       </p>
 
       <div class="space-y-3.5">
-        <button id="btnPickHost" class="btn-tap w-full py-4 sm:py-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xl sm:text-2xl shadow-2xl cursor-pointer">
+        <button id="btnPickHost" class="btn-tap kr-btn w-full py-4 sm:py-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xl sm:text-2xl cursor-pointer">
           📺 Ik ben het TV / Laptop-scherm
         </button>
-        <button id="btnPickPlayer" class="btn-tap w-full py-4 sm:py-5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xl sm:text-2xl shadow-2xl cursor-pointer">
+        <button id="btnPickPlayer" class="btn-tap kr-btn w-full py-4 sm:py-5 rounded-2xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xl sm:text-2xl cursor-pointer">
           📱 Ik speel mee op mijn telefoon
         </button>
       </div>
@@ -163,25 +180,25 @@
               </div>
               <div id="hostResultActions" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm"></div>
               <div id="hostScoreboard" class="flex flex-wrap justify-center md:justify-start gap-2 pt-2 border-t border-slate-700/80"></div>
-            </div>
+      <!-- Host Fase 5: Einduitslag (fullscreen bg_final.png) -->
+      <section id="hostFinal" class="hidden relative w-full h-full flex-1 flex-col items-center justify-center p-6 sm:p-10 text-center overflow-y-auto bg-slate-950 bg-cover bg-center bg-no-repeat">
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/35 to-amber-950/65 pointer-events-none"></div>
+        <div class="relative z-10 max-w-2xl w-full mx-auto flex flex-col items-center">
+          <div class="inline-flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-amber-300 border-4 border-amber-950 shadow-[0_6px_0_#3f2210,0_0_50px_rgba(251,191,36,0.75)] mb-4">
+            <span class="text-6xl sm:text-7xl">🍗</span>
           </div>
+          <p class="inline-block px-4 py-1 rounded-full bg-amber-400 border-[3px] border-amber-950 text-amber-950 text-xs font-bold uppercase tracking-widest mb-2 shadow-[0_3px_0_#3f2210]">
+            Einduitslag • Na 5 ronden
+          </p>
+          <h3 class="text-3xl sm:text-5xl font-black kr-title mb-2" id="hostFinalWinnerTitle">Winnaar van de Gouden Kipnugget!</h3>
+          <p class="text-amber-100 font-semibold text-base sm:text-lg mb-6 drop-shadow" id="hostFinalWinnerSub">Gefeliciteerd met de eeuwige roem!</p>
+
+          <div id="hostFinalStandings" class="kr-card w-full rounded-3xl p-4 sm:p-5 space-y-2.5 mb-7 text-left max-h-[42vh] overflow-y-auto"></div>
+
+          <button id="btnHostNewGame" class="btn-tap kr-btn px-10 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-xl cursor-pointer">
+            Start nieuw spel ↻
+          </button>
         </div>
-      </section>
-
-      <!-- Host Fase 5: Einduitslag -->
-      <section id="hostFinal" class="hidden bg-gradient-to-b from-slate-800 via-slate-800 to-amber-950/60 border-2 border-amber-400 rounded-3xl p-6 sm:p-10 text-center shadow-2xl max-w-4xl w-full mx-auto my-auto overflow-y-auto" style="background-size: cover; background-position: center;">
-        <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-amber-400/20 border-4 border-amber-400 shadow-[0_0_40px_rgba(251,191,36,0.45)] mb-4">
-          <span class="text-6xl">🍗</span>
-        </div>
-        <p class="text-xs font-bold uppercase tracking-widest text-amber-300 mb-1">Einduitslag • Na 5 ronden</p>
-        <h3 class="text-3xl sm:text-5xl font-black text-amber-400 mb-2" id="hostFinalWinnerTitle">Winnaar van de Gouden Kipnugget!</h3>
-        <p class="text-slate-300 mb-6" id="hostFinalWinnerSub">Gefeliciteerd met de eeuwige roem!</p>
-
-        <div id="hostFinalStandings" class="max-w-xl mx-auto space-y-2.5 mb-8 text-left"></div>
-
-        <button id="btnHostNewGame" class="btn-tap px-10 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xl shadow-lg cursor-pointer">
-          Start nieuw spel ↻
-        </button>
       </section>
     </main>
   </div>
@@ -189,17 +206,108 @@
   <!-- =========================================================
        TELEFOON / SPELER MODUS
        ========================================================= -->
-  <div id="screenPlayer" class="hidden flex-1 flex-col max-w-md w-full mx-auto p-4 justify-center">
-    <section id="playerJoin" class="bg-slate-800 border-2 border-slate-700 rounded-3xl p-6 shadow-2xl">
-      <h2 class="text-2xl font-bold text-amber-400 mb-1">Meedoen 📱</h2>
-      <p class="text-sm text-slate-300 mb-5">Vul je naam in, kies je avatar en vul de 4-letter code van het TV-scherm in.</p>
+  <div id="screenPlayer" class="hidden relative flex-1 min-h-screen flex-col w-full items-center justify-center p-4 bg-slate-950 bg-cover bg-center bg-no-repeat overflow-y-auto">
+    <div class="absolute inset-0 bg-gradient-to-b from-sky-950/35 via-slate-950/25 to-amber-950/45 pointer-events-none"></div>
 
-      <div class="space-y-4 mb-5">
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Jouw naam</label>
-          <input id="inpPlayerName" type="text" maxlength="14" placeholder="Bijv. Lisa"
-            class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-600 text-white text-lg font-semibold focus:outline-none focus:border-sky-400" />
+    <div class="relative z-10 max-w-md w-full my-auto">
+      <section id="playerJoin" class="kr-card rounded-3xl p-5 sm:p-6">
+        <h2 class="text-3xl font-bold kr-title text-center mb-1">Meedoen 📱</h2>
+        <p class="text-sm text-amber-950/80 font-medium text-center mb-4">Kies je naam, avatar en de 4-letter code van TV!</p>
+
+        <div class="space-y-4 mb-5">
+          <div>
+            <label class="block text-xs font-bold uppercase text-amber-900 mb-1">Jouw naam</label>
+            <input id="inpPlayerName" type="text" maxlength="14" placeholder="Bijv. Lisa"
+              class="w-full px-4 py-3 rounded-xl bg-white border-[3px] border-amber-950 text-amber-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-amber-900 mb-1.5">Kies jouw avatar (1–16)</label>
+            <div id="playerAvatarGrid" class="grid grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-amber-900 mb-1">Kamercode (van TV)</label>
+            <input id="inpRoomCode" type="text" maxlength="6" placeholder="ABCD" autocapitalize="characters"
+              class="w-full px-4 py-3 rounded-xl bg-amber-100 border-[3px] border-amber-950 text-amber-950 font-mono text-2xl font-bold tracking-widest uppercase text-center focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
         </div>
+
+        <p id="playerJoinError" class="hidden text-sm text-rose-700 font-bold mb-3 text-center"></p>
+
+        <button id="btnPlayerConnect" class="btn-tap kr-btn w-full py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-amber-950 font-bold text-xl cursor-pointer">
+          Verbinden met TV ✓
+        </button>
+      </section>
+
+      <section id="playerWait" class="hidden kr-card rounded-3xl p-7 text-center">
+        <div class="flex justify-center mb-3" id="playerWaitEmoji">⏳</div>
+        <h2 class="text-2xl font-bold text-amber-950 mb-1" id="playerWaitTitle">Verbonden!</h2>
+        <p class="text-amber-900/80 font-medium" id="playerWaitSub">Kijk naar het grote scherm. De ronde begint zo!</p>
+        <div id="playerGoBadge" class="hidden kr-btn mt-5 px-5 py-3 rounded-2xl text-2xl font-black text-amber-950">
+          GO KIP #1!
+        </div>
+        <div class="mt-6 inline-block px-4 py-2 rounded-xl bg-amber-100 border-[3px] border-amber-950 text-amber-950 font-bold">
+          Jouw score: <span id="playerScoreText">0</span> pt
+        </div>
+      </section>
+
+      <section id="playerPick" class="hidden kr-card rounded-3xl p-5">
+        <div class="flex items-center justify-between border-b-2 border-amber-950/20 pb-2 mb-4">
+          <span class="text-xs font-bold uppercase px-2.5 py-1 rounded-lg bg-amber-400 border-2 border-amber-950 text-amber-950" id="playerRoundLabel">Ronde 1</span>
+          <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5" id="playerNameBadge">Speler</span>
+        </div>
+
+        <h3 class="text-base font-bold text-amber-950 mb-2">1. Op welke kip wed je?</h3>
+        <div id="playerBetGrid" class="grid grid-cols-3 gap-2 mb-4"></div>
+
+        <h3 class="text-base font-bold text-amber-950 mb-2">2. Jouw geheime actie:</h3>
+        <div class="grid grid-cols-2 gap-2 mb-4" id="playerActionGrid">
+          <button data-act="doping" class="p-act btn-tap p-2.5 rounded-xl border-[3px] border-amber-950 bg-white text-left">
+            <div class="font-bold text-emerald-700 text-sm">💉 Doping (2)</div>
+            <div class="text-[11px] text-amber-900/75">+6% kans (2x = dood)</div>
+          </button>
+          <button data-act="steentjes" class="p-act btn-tap p-2.5 rounded-xl border-[3px] border-amber-950 bg-white text-left">
+            <div class="font-bold text-slate-800 text-sm">🪨 Steentjes (2)</div>
+            <div class="text-[11px] text-amber-900/75">-5,5% op 2 banen</div>
+          </button>
+          <button data-act="roast" class="p-act btn-tap p-2.5 rounded-xl border-[3px] border-amber-950 bg-white text-left">
+            <div class="font-bold text-orange-700 text-sm">🍗 Roosteren (1)</div>
+            <div class="text-[11px] text-amber-900/75">Direct DNF bij start</div>
+          </button>
+          <button data-act="hunter" class="p-act btn-tap p-2.5 rounded-xl border-[3px] border-amber-950 bg-white text-left">
+            <div class="font-bold text-rose-700 text-sm">🔫 De Jager</div>
+            <div class="text-[11px] text-amber-900/75">Schiet #1 voor finish</div>
+          </button>
+          <button data-act="none" class="p-act col-span-2 btn-tap p-2.5 rounded-xl border-[3px] border-amber-950 bg-white text-left">
+            <div class="font-bold text-amber-700 text-sm">😇 Ik doe eerlijk (+2 pt bij winst!)</div>
+            <div class="text-[11px] text-amber-900/75">Geen sabotage — win je toch? Dubbele punten!</div>
+          </button>
+        </div>
+
+        <div id="playerTargetWrap" class="hidden mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-base font-bold text-amber-950" id="playerTargetTitle">3. Kies 2 kippen:</h3>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-sky-200 border-2 border-amber-950 text-amber-950" id="playerTargetCount">0 / 2</span>
+          </div>
+          <div id="playerTargetGrid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <p id="playerPickError" class="hidden text-xs font-bold text-rose-800 bg-rose-100 border-2 border-rose-400 rounded-xl px-3 py-2 mb-3 text-center"></p>
+
+        <button id="btnPlayerSubmit" class="btn-tap kr-btn w-full py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-amber-950 font-bold text-xl cursor-pointer">
+          Stuur geheime keuze in ✓
+        </button>
+      </section>
+
+      <section id="playerResult" class="hidden kr-card rounded-3xl p-6">
+        <div class="text-center mb-4">
+          <div class="text-5xl mb-2" id="playerResultEmoji">🏆</div>
+          <h2 class="text-2xl font-bold kr-title" id="playerResultTitle">Kip #1 heeft gewonnen!</h2>
+          <p class="text-xs text-amber-900/80 font-medium mt-1" id="playerResultSub">Wacht tot de host doorgaat naar de volgende race.</p>
+        </div>
+        <div class="space-y-2 mb-2" id="playerResultScores"></div>
+      </section>
+    </div>
+  </div>
         <div>
           <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Kies jouw avatar</label>
           <div id="playerAvatarGrid" class="grid grid-cols-6 gap-2"></div>
@@ -302,20 +410,18 @@
     const TRACK_HEIGHT = 1080;
     const TRACK_LANE_TOP = 248;
     const TRACK_LANE_BOTTOM = 842;
-    const START_LINE_X = 348;
-    const FINISH_LINE_X = 3982;
-    const RUN_DISTANCE = FINISH_LINE_X - START_LINE_X;
-    const HUNTER_TRIGGER_RATIO = 0.955;
+    // 16 custom avatar PNG's (avatar_1.png t/m avatar_16.png) met emoji-fallback
+    const AVATARS = Array.from({ length: 16 }, (_, i) => `avatar_${i + 1}.png`);
+    const AVATAR_FALLBACKS = ['🐔', '🦊', '🐼', '🐸', '🦁', '🦄', '🐧', '🐙', '🦖', '🐮', '🐷', '🦉', '🐻', '🐯', '🐵', '🐶'];
 
-    // Jager uit Photoshop-screenshot (X: 3918, Y: 90), PNG grootte 200x200
-    const HUNTER_SPEC = { x: 3918, y: 90, w: 200, h: 200 };
-
-    const STEP_SIZE = 7.8;
-    const BASE_STEP_CHANCE = 0.52;
-    const DOPING_DELTA = 0.06;
-    const STEENTJES_DELTA = 0.055;
-
-    const AVATARS = ['🐔', '🦊', '🐼', '🐸', '🦁', '🦄', '🐧', '🐙', '🦖', '🐮', '🐷', '🦉'];
+    function renderAvatarHtml(av, sizeClass = 'w-7 h-7') {
+      if (typeof av === 'string' && av.endsWith('.png')) {
+        const idx = Math.max(0, AVATARS.indexOf(av));
+        const fb = AVATAR_FALLBACKS[idx] || '🐔';
+        return `<img src="${av}" alt="avatar" class="${sizeClass} rounded-lg object-cover inline-block align-middle" onerror="this.replaceWith(document.createTextNode('${fb}'))" />`;
+      }
+      return `<span class="inline-block align-middle">${av || '🐔'}</span>`;
+    }
 
     // Alle assets staan direct in de hoofdmap (main)
     const ASSETS = {
@@ -325,6 +431,9 @@
         prepareVideo: 'bg_prepare.mp4',
         race: 'bg_race.png',
         final: 'bg_final.png',
+        phoneJoin: 'bg_phone_join.png',
+        phonePick: 'bg_phone_pick.png',
+        phoneFinal: 'bg_phone_final.png',
       },
       hunter: {
         idle: 'hunter_idle.png',
@@ -354,6 +463,10 @@
     loadAsset(ASSETS.bg.lobby);
     loadAsset(ASSETS.bg.race);
     loadAsset(ASSETS.bg.final);
+    loadAsset(ASSETS.bg.phoneJoin);
+    loadAsset(ASSETS.bg.phonePick);
+    loadAsset(ASSETS.bg.phoneFinal);
+    AVATARS.forEach(loadAsset);
     Object.values(ASSETS.hunter).forEach(loadAsset);
 
     for (let id = 1; id <= NUM_CHICKENS; id++) {
@@ -569,7 +682,7 @@
       document.getElementById('hostPlayerCount').textContent = list.length;
       document.getElementById('btnHostStartRound').disabled = list.length === 0;
       document.getElementById('hostPlayerList').innerHTML = list.length
-        ? list.map((p) => `<span class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-sky-400/50 text-sky-300 font-bold text-sm">${p.avatar || '🐔'} ${p.name}</span>`).join('')
+        ? list.map((p) => `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border-2 border-amber-950 text-amber-950 font-bold text-sm shadow-sm">${renderAvatarHtml(p.avatar, 'w-6 h-6')} ${p.name}</span>`).join('')
         : '<span class="text-slate-200 text-sm bg-slate-900/75 px-3 py-1 rounded-xl border border-slate-700/60">Nog niemand binnen...</span>';
     }
 
@@ -601,6 +714,7 @@
       hide('hostRace');
       hide('hostFinishPanel');
       show('hostFinal');
+      document.getElementById('hostFinal').classList.add('flex');
       applySectionBg('hostFinal', ASSETS.bg.final);
 
       const sorted = [...Object.values(hostState.players)].sort((a, b) => b.score - a.score);
@@ -609,19 +723,19 @@
 
       document.getElementById('hostHeaderInfo').textContent = 'Einduitslag • De Gouden Kipnugget!';
       document.getElementById('hostFinalWinnerTitle').textContent = winners.length === 1
-        ? `${winners[0].avatar || '🐔'} ${winners[0].name} wint de Gouden Kipnugget!`
-        : `${winners.map((w) => `${w.avatar || '🐔'} ${w.name}`).join(' & ')} delen de Gouden Kipnugget!`;
+        ? `${winners[0].name} wint de Gouden Kipnugget!`
+        : `${winners.map((w) => w.name).join(' & ')} delen de Gouden Kipnugget!`;
       document.getElementById('hostFinalWinnerSub').textContent =
         `Met ${topScore} punt${topScore === 1 ? '' : 'en'} ben je de ultieme Kip Racer kampioen!`;
 
       document.getElementById('hostFinalStandings').innerHTML = sorted.map((p, idx) => `
-        <div class="flex items-center justify-between px-4 py-3 rounded-2xl border-2 ${idx === 0 ? 'bg-amber-400/20 border-amber-400 text-amber-200' : 'bg-slate-900/90 border-slate-700 text-white'}">
+        <div class="flex items-center justify-between px-4 py-3 rounded-2xl border-[3px] ${idx === 0 ? 'bg-amber-300 border-amber-950 shadow-[0_3px_0_#3f2210] text-amber-950' : 'bg-white border-amber-950/35 text-amber-950'}">
           <div class="flex items-center gap-3">
             <span class="font-black text-lg w-6 text-center">${idx === 0 ? '🥇' : idx + 1 + '.'}</span>
-            <span class="text-2xl">${p.avatar || '🐔'}</span>
+            ${renderAvatarHtml(p.avatar, 'w-9 h-9')}
             <span class="font-bold text-lg">${p.name}</span>
           </div>
-          <span class="font-mono font-black text-xl text-amber-400">${p.score} pt</span>
+          <span class="font-mono font-black text-xl">${p.score} pt</span>
         </div>
       `).join('');
 
@@ -695,8 +809,8 @@
       document.getElementById('hostReadyGrid').innerHTML = list.map((p) => {
         const done = !!(p.choice && Number(p.choice.round) === hostState.round);
         return `
-          <div class="px-4 py-3 rounded-2xl border-2 font-bold text-base ${done ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-900/90 border-slate-600 text-slate-300'}">
-            ${done ? '✅' : '⏳'} ${p.avatar || '🐔'} ${p.name}
+          <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border-[3px] border-amber-950 font-bold text-base shadow ${done ? 'bg-emerald-400 text-amber-950' : 'bg-amber-50/95 text-amber-950/70'}">
+            ${done ? '✅' : '⏳'} ${renderAvatarHtml(p.avatar, 'w-7 h-7')} ${p.name}
           </div>
         `;
       }).join('');
@@ -1231,11 +1345,14 @@
     function renderAvatarPicker() {
       const grid = document.getElementById('playerAvatarGrid');
       if (!grid) return;
-      grid.innerHTML = AVATARS.map((av) => `
-        <button type="button" data-av="${av}" class="btn-tap aspect-square rounded-xl text-2xl flex items-center justify-center border-2 cursor-pointer ${myAvatar === av ? 'bg-amber-400/25 border-amber-400 scale-105' : 'bg-slate-900 border-slate-700 hover:border-slate-500'}">
-          ${av}
-        </button>
-      `).join('');
+      grid.innerHTML = AVATARS.map((av, idx) => {
+        const active = myAvatar === av;
+        return `
+          <button type="button" data-av="${av}" class="btn-tap aspect-square rounded-xl p-1 flex items-center justify-center border-[3px] cursor-pointer ${active ? 'bg-amber-300 border-amber-950 scale-105 shadow-[0_3px_0_#3f2210]' : 'bg-white border-amber-950/40 hover:border-amber-950'}">
+            <img src="${av}" alt="Avatar ${idx + 1}" class="w-full h-full object-contain rounded-lg" onerror="this.replaceWith(document.createTextNode('${AVATAR_FALLBACKS[idx]}'))" />
+          </button>
+        `;
+      }).join('');
       grid.querySelectorAll('button').forEach((btn) => {
         btn.addEventListener('click', () => {
           myAvatar = btn.dataset.av;
@@ -1248,6 +1365,7 @@
       hide('screenRole');
       show('screenPlayer');
       document.getElementById('screenPlayer').classList.add('flex');
+      applySectionBg('screenPlayer', ASSETS.bg.phoneJoin);
       renderAvatarPicker();
       if (prefillCode) document.getElementById('inpRoomCode').value = prefillCode;
     }
@@ -1290,7 +1408,8 @@
 
         hide('playerJoin');
         show('playerWait');
-        document.getElementById('playerWaitEmoji').textContent = myAvatar;
+        applySectionBg('screenPlayer', ASSETS.bg.phoneJoin);
+        document.getElementById('playerWaitEmoji').innerHTML = renderAvatarHtml(myAvatar, 'w-20 h-20');
         document.getElementById('playerWaitTitle').textContent = `Welkom, ${myPlayerName}!`;
         document.getElementById('playerWaitSub').textContent = 'Kijk naar het grote scherm. De ronde begint zo!';
 
@@ -1317,8 +1436,9 @@
         if (room.phase === 'PICK' && myLastRoundPicked !== room.round) {
           myLastRoundPicked = room.round;
           myPick = { round: room.round, bet: 1, action: 'none', targets: [] };
+          applySectionBg('screenPlayer', ASSETS.bg.phonePick);
           document.getElementById('playerRoundLabel').textContent = `Ronde ${room.round}`;
-          document.getElementById('playerNameBadge').textContent = `${myAvatar} ${myPlayerName}`;
+          document.getElementById('playerNameBadge').innerHTML = `${renderAvatarHtml(myAvatar, 'w-6 h-6')} <span>${myPlayerName}</span>`;
           hide('playerWait');
           hide('playerResult');
           hide('playerGoBadge');
@@ -1326,11 +1446,12 @@
           show('playerPick');
           renderPlayerPickUI();
         } else if (room.phase === 'RACE') {
+          applySectionBg('screenPlayer', ASSETS.bg.phoneJoin);
           hide('playerPick');
           hide('playerResult');
           show('playerWait');
           const betChicken = CHICKENS.find((c) => c.id === myPick.bet) || CHICKENS[0];
-          document.getElementById('playerWaitEmoji').textContent = '🏁';
+          document.getElementById('playerWaitEmoji').innerHTML = '<span class="text-5xl">🏁</span>';
           document.getElementById('playerWaitTitle').textContent = `De race is onderweg!`;
           document.getElementById('playerWaitSub').textContent = `Kijk snel naar het TV-scherm!`;
           const goBadge = document.getElementById('playerGoBadge');
@@ -1338,6 +1459,7 @@
           goBadge.style.background = betChicken.color;
           show('playerGoBadge');
         } else if (room.phase === 'RESULT') {
+          applySectionBg('screenPlayer', ASSETS.bg.phonePick);
           hide('playerPick');
           hide('playerWait');
           show('playerResult');
@@ -1346,7 +1468,7 @@
             winnerId !== null && myPick.bet === winnerId ? '🏆' : '🏁';
           document.getElementById('playerResultTitle').textContent =
             winnerId !== null
-              ? `Kip #${winnerId} heeft deze race gewonnen!`
+              ? `Kip #${winnerId} heeft gewonnen!`
               : 'Geen winnaar deze race!';
           document.getElementById('playerResultSub').textContent =
             'Wacht tot de host doorgaat naar de volgende stap.';
@@ -1356,38 +1478,43 @@
           document.getElementById('playerResultScores').innerHTML = allPlayers.map((pl, idx) => {
             const g = typeof pl.lastGained === 'number' ? pl.lastGained : 0;
             return `
-            <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-900 border ${g > 0 ? 'border-emerald-400' : (idx === 0 ? 'border-amber-400' : 'border-slate-700')} text-sm">
-              <span class="font-bold text-white flex items-center gap-2">
-                <span class="text-lg">${pl.avatar || '🐔'}</span>
+            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white border-[3px] ${g > 0 ? 'border-emerald-600' : (idx === 0 ? 'border-amber-500' : 'border-amber-950/40')} text-sm text-amber-950">
+              <span class="font-bold flex items-center gap-2">
+                ${renderAvatarHtml(pl.avatar, 'w-6 h-6')}
                 <span>${pl.name || 'Speler'}</span>
               </span>
               <span class="flex items-center gap-2">
-                <span class="text-xs font-bold ${g > 0 ? 'text-emerald-400' : 'text-slate-500'}">${g > 0 ? `+${g} pt` : '0 pt'}</span>
-                <span class="font-mono font-bold text-amber-400">${pl.score || 0} tot.</span>
+                <span class="text-xs font-bold ${g > 0 ? 'text-emerald-700' : 'text-amber-900/50'}">${g > 0 ? `+${g} pt` : '0 pt'}</span>
+                <span class="font-mono font-bold text-amber-950">${pl.score || 0} tot.</span>
               </span>
             </div>
           `;
           }).join('');
         } else if (room.phase === 'FINAL') {
+          applySectionBg('screenPlayer', loadAsset(ASSETS.bg.phoneFinal) ? ASSETS.bg.phoneFinal : ASSETS.bg.phonePick);
           hide('playerPick');
           hide('playerWait');
           show('playerResult');
           const allPlayers = room.players ? Object.values(room.players) : [];
           allPlayers.sort((a, b) => (b.score || 0) - (a.score || 0));
           const top = allPlayers[0];
-          document.getElementById('playerResultEmoji').textContent = '🍗';
+          document.getElementById('playerResultEmoji').innerHTML = `
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-300 border-4 border-amber-950 shadow-[0_5px_0_#3f2210,0_0_32px_rgba(251,191,36,0.65)] mb-1">
+              <span class="text-5xl">🍗</span>
+            </div>
+          `;
           document.getElementById('playerResultTitle').textContent = top
-            ? `${top.avatar || '🐔'} ${top.name} wint de Gouden Kipnugget!`
+            ? `${top.name} wint de Gouden Kipnugget!`
             : 'Einduitslag!';
           document.getElementById('playerResultSub').textContent = 'Eindstand na alle 5 ronden:';
           document.getElementById('playerResultScores').innerHTML = allPlayers.map((pl, idx) => `
-            <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-900 border ${idx === 0 ? 'border-amber-400' : 'border-slate-700'} text-sm">
-              <span class="font-bold text-white flex items-center gap-2">
-                <span>${idx === 0 ? '🥇' : idx + 1 + '.'}</span>
-                <span class="text-lg">${pl.avatar || '🐔'}</span>
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border-[3px] ${idx === 0 ? 'bg-amber-300 border-amber-950 shadow-[0_3px_0_#3f2210]' : 'bg-white border-amber-950/40'} text-sm text-amber-950">
+              <span class="font-bold flex items-center gap-2">
+                <span class="w-5 text-center">${idx === 0 ? '🥇' : idx + 1 + '.'}</span>
+                ${renderAvatarHtml(pl.avatar, 'w-7 h-7')}
                 <span>${pl.name || 'Speler'}</span>
               </span>
-              <span class="font-mono font-bold text-amber-400">${pl.score || 0} pt</span>
+              <span class="font-mono font-black text-amber-950">${pl.score || 0} pt</span>
             </div>
           `).join('');
         }
@@ -1397,7 +1524,7 @@
     function renderPlayerPickUI() {
       const betGrid = document.getElementById('playerBetGrid');
       betGrid.innerHTML = CHICKENS.map((c) => `
-        <button data-bet="${c.id}" class="btn-tap py-3 rounded-xl font-bold text-base border-2 ${myPick.bet === c.id ? 'border-white text-slate-950' : 'border-slate-600 bg-slate-900 text-white'}"
+        <button data-bet="${c.id}" class="btn-tap py-3 rounded-xl font-bold text-base border-[3px] border-amber-950 ${myPick.bet === c.id ? 'text-amber-950 shadow-[0_3px_0_#3f2210]' : 'bg-white text-amber-950'}"
           style="${myPick.bet === c.id ? `background:${c.color}` : ''}">
           #${c.id}
         </button>
@@ -1411,9 +1538,9 @@
 
       document.querySelectorAll('.p-act').forEach((b) => {
         const active = b.dataset.act === myPick.action;
-        b.classList.toggle('border-sky-400', active);
-        b.classList.toggle('bg-sky-500/20', active);
-        b.classList.toggle('border-slate-600', !active);
+        b.classList.toggle('bg-amber-300', active);
+        b.classList.toggle('shadow-[0_3px_0_#3f2210]', active);
+        b.classList.toggle('bg-white', !active);
         b.onclick = () => {
           const next = b.dataset.act;
           myPick.action = next;
@@ -1444,7 +1571,7 @@
         tg.innerHTML = CHICKENS.map((c) => {
           const selected = myPick.targets.includes(c.id);
           return `
-            <button data-t="${c.id}" class="btn-tap py-2.5 rounded-xl font-bold border-2 ${selected ? 'border-white bg-sky-500 text-slate-950' : 'border-slate-600 bg-slate-900 text-white'}">
+            <button data-t="${c.id}" class="btn-tap py-2.5 rounded-xl font-bold border-[3px] border-amber-950 ${selected ? 'bg-sky-400 text-amber-950 shadow-[0_3px_0_#3f2210]' : 'bg-white text-amber-950'}">
               ${myPick.action === 'steentjes' ? 'Baan ' : '#'}${c.id}
             </button>
           `;
