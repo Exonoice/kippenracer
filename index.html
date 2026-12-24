@@ -37,27 +37,24 @@
       -webkit-text-stroke: 1.5px #3f2210;
       text-shadow: 0 3px 0 #3f2210;
     }
-    /* Vlekkeloos lopende 3D-rotatie voor de Gouden Kipnugget */
-    .nugget-stage {
-      perspective: 700px;
+    /* Feestelijke draaiende lichtstralen achter de Gouden Kipnugget (alleen TV) */
+    @keyframes raysSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
     }
-    @keyframes nuggetSpin {
-      0%   { transform: rotateY(0deg) rotateZ(-4deg); }
-      25%  { transform: rotateY(90deg) rotateZ(0deg); }
-      50%  { transform: rotateY(180deg) rotateZ(4deg); }
-      75%  { transform: rotateY(270deg) rotateZ(0deg); }
-      100% { transform: rotateY(360deg) rotateZ(-4deg); }
-    }
-    @keyframes nuggetShimmer {
-      0%   { filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.8)) brightness(1); }
-      50%  { filter: drop-shadow(0 0 34px rgba(254, 240, 138, 1)) brightness(1.18); }
-      100% { filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.8)) brightness(1); }
-    }
-    .nugget-spin {
-      display: inline-block;
-      transform-style: preserve-3d;
-      will-change: transform, filter;
-      animation: nuggetSpin 6s linear infinite, nuggetShimmer 3s ease-in-out infinite;
+    .sunburst-rays {
+      position: absolute;
+      inset: -42%;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(254, 240, 138, 0.55) 0deg 14deg,
+        rgba(251, 191, 36, 0.0) 14deg 30deg
+      );
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 25%, rgba(0,0,0,0.6) 55%, rgba(0,0,0,0) 72%);
+      mask-image: radial-gradient(circle, rgba(0,0,0,1) 25%, rgba(0,0,0,0.6) 55%, rgba(0,0,0,0) 72%);
+      animation: raysSpin 14s linear infinite;
+      pointer-events: none;
     }
     canvas {
       display: block;
@@ -218,16 +215,19 @@
       </section>
 
       <!-- Host Fase 5: Einduitslag -->
-      <section id="hostFinal" class="hidden relative w-full h-full flex-1 flex-col items-center justify-center p-6 sm:p-10 text-center overflow-y-auto bg-slate-950 bg-cover bg-center bg-no-repeat">
+      <section id="hostFinal" class="hidden relative w-full h-full flex-1 flex-col items-center justify-center p-6 sm:p-10 text-center overflow-hidden bg-slate-950 bg-cover bg-center bg-no-repeat">
         <div class="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/35 to-amber-950/65 pointer-events-none"></div>
-        <div class="relative z-10 max-w-2xl w-full mx-auto flex flex-col items-center">
-          <div class="nugget-stage inline-flex items-center justify-center w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-amber-300/95 border-4 border-amber-950 shadow-[0_8px_0_#3f2210,0_0_65px_rgba(251,191,36,0.9)] mb-4 p-2">
-            <img
-              id="hostNuggetImg"
-              src="./gouden_kipnugget.png"
-              alt="Gouden Kipnugget"
-              class="nugget-spin w-full h-full object-contain select-none"
-            />
+        <div class="relative z-10 max-w-2xl w-full mx-auto flex flex-col items-center overflow-y-auto max-h-full py-2">
+          <div class="relative inline-flex items-center justify-center w-40 h-40 sm:w-48 sm:h-48 mb-4">
+            <div class="sunburst-rays"></div>
+            <div class="relative z-10 inline-flex items-center justify-center w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-amber-300/95 border-4 border-amber-950 shadow-[0_8px_0_#3f2210,0_0_55px_rgba(251,191,36,0.85)] p-2">
+              <img
+                id="hostNuggetImg"
+                src="./gouden_kipnugget.png"
+                alt="Gouden Kipnugget"
+                class="w-full h-full object-contain select-none"
+              />
+            </div>
           </div>
           <p class="inline-block px-4 py-1 rounded-full bg-amber-400 border-[3px] border-amber-950 text-amber-950 text-xs font-bold uppercase tracking-widest mb-2 shadow-[0_3px_0_#3f2210]">
             Einduitslag • Na 5 ronden
@@ -409,7 +409,7 @@
     if (hostNuggetImg) {
       hostNuggetImg.addEventListener('error', () => {
         const span = document.createElement('span');
-        span.className = 'nugget-spin text-7xl select-none';
+        span.className = 'text-7xl select-none';
         span.textContent = '🍗';
         hostNuggetImg.replaceWith(span);
       }, { once: true });
@@ -556,8 +556,9 @@
     document.getElementById('btnPickHost').addEventListener('click', startHostMode);
     document.getElementById('btnPickPlayer').addEventListener('click', () => startPlayerMode(''));
 
+    // Direct kamercode invullen wanneer de URL ?code=XXXX bevat (bijv. via QR-scan)
     if (urlCode) {
-      startPlayerMode(urlCode.toUpperCase());
+      startPlayerMode(urlCode.trim().toUpperCase());
     }
 
     /* ============================================================
@@ -590,9 +591,10 @@
     };
 
     function updateHostQr() {
-      const baseUrl = window.location.href.split('?')[0];
-      const sep = baseUrl.includes('?') ? '&' : '?';
-      const joinUrl = `${baseUrl}${sep}code=${hostRoomCode}`;
+      const url = new URL(window.location.href);
+      url.searchParams.set('code', hostRoomCode);
+      url.hash = '';
+      const joinUrl = url.toString();
       document.getElementById('hostQrImg').src =
         `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(joinUrl)}`;
     }
@@ -890,10 +892,10 @@
         won: false,
         stepChance: BASE_STEP_CHANCE,
         bouncePhase: Math.random() * Math.PI * 2,
-        pebbles: Array.from({ length: 12 }, () => ({
-          rx: Math.random() * 0.86 + 0.07,
-          ry: (Math.random() - 0.5) * 0.52,
-          size: 13 + Math.random() * 8,
+        pebbles: Array.from({ length: 24 }, () => ({
+          rx: Math.random() * 0.88 + 0.06,
+          ry: (Math.random() - 0.5) * 0.58,
+          size: 6.5 + Math.random() * 4,
           rot: (Math.random() - 0.5) * 0.45,
         })),
       }));
@@ -1125,15 +1127,15 @@
       ctx.rotate(rot);
 
       // Subtiele slagschaduw op de baan
-      ctx.fillStyle = 'rgba(28, 16, 8, 0.28)';
+      ctx.fillStyle = 'rgba(28, 16, 8, 0.22)';
       ctx.beginPath();
-      ctx.ellipse(2, size * 0.36, size * 0.62, size * 0.26, 0, 0, Math.PI * 2);
+      ctx.ellipse(1.5, size * 0.34, size * 0.6, size * 0.24, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Winter-cartoon rotsblokje
+      // Winter-cartoon rotsblokje met subtielere outline
       ctx.fillStyle = '#64748b';
-      ctx.strokeStyle = '#3f2210';
-      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = 'rgba(63, 34, 16, 0.72)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(-size * 0.58, size * 0.22);
       ctx.lineTo(-size * 0.44, -size * 0.32);
@@ -1521,7 +1523,10 @@
       document.getElementById('screenPlayer').classList.add('flex');
       applySectionBg('screenPlayer', ASSETS.bg.phoneJoin);
       renderAvatarPicker();
-      if (prefillCode) document.getElementById('inpRoomCode').value = prefillCode;
+      if (prefillCode) {
+        const roomInp = document.getElementById('inpRoomCode');
+        roomInp.value = prefillCode;
+      }
     }
 
     const connectBtn = document.getElementById('btnPlayerConnect');
@@ -1665,11 +1670,11 @@
           const top = allPlayers[0];
           const emojiContainer = document.getElementById('playerResultEmoji');
           emojiContainer.innerHTML = `
-            <div class="nugget-stage inline-flex items-center justify-center w-28 h-28 rounded-full bg-amber-300 border-4 border-amber-950 shadow-[0_6px_0_#3f2210,0_0_45px_rgba(251,191,36,0.85)] mb-1 p-1.5">
+            <div class="inline-flex items-center justify-center w-28 h-28 rounded-full bg-amber-300 border-4 border-amber-950 shadow-[0_6px_0_#3f2210,0_0_40px_rgba(251,191,36,0.75)] mb-1 p-1.5">
               <img
                 src="./gouden_kipnugget.png"
                 alt="Gouden Kipnugget"
-                class="nugget-spin w-full h-full object-contain select-none"
+                class="w-full h-full object-contain select-none"
               />
             </div>
           `;
@@ -1677,7 +1682,7 @@
           if (nuggetImg) {
             nuggetImg.addEventListener('error', () => {
               const span = document.createElement('span');
-              span.className = 'nugget-spin text-6xl select-none';
+              span.className = 'text-6xl select-none';
               span.textContent = '🍗';
               nuggetImg.replaceWith(span);
             }, { once: true });
