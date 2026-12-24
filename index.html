@@ -552,6 +552,16 @@
       return [];
     }
 
+    // Speler-state (moet vóór startPlayerMode / URL-check geïnitialiseerd zijn)
+    let myPlayerId = randomId();
+    let myRoomCode = '';
+    let myPlayerName = '';
+    let myAvatar = AVATARS[0];
+    let myScore = 0;
+    let myLastRoundPicked = 0;
+    let myPick = { round: 0, bet: 1, action: 'none', targets: [] };
+    let playerPollTimer = null;
+
     const params = new URLSearchParams(window.location.search);
     const urlCode = params.get('code');
 
@@ -1480,15 +1490,6 @@
     /* ============================================================
        TELEFOON (SPELER) LOGICA
        ============================================================ */
-    let myPlayerId = randomId();
-    let myRoomCode = '';
-    let myPlayerName = '';
-    let myAvatar = AVATARS[0];
-    let myScore = 0;
-    let myLastRoundPicked = 0;
-    let myPick = { round: 0, bet: 1, action: 'none', targets: [] };
-    let playerPollTimer = null;
-
     function renderAvatarPicker() {
       const grid = document.getElementById('playerAvatarGrid');
       if (!grid) return;
