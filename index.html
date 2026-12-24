@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Kip Racer — Firebase Multiplayer (TV &amp; Telefoon)</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./favicon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -68,28 +70,28 @@
   <!-- =========================================================
        SCHERM 0: KIEZEN — TV / LAPTOP (HOST) OF TELEFOON (SPELER)
        ========================================================= -->
-  <div id="screenRole" class="relative flex-1 min-h-screen flex flex-col items-center justify-between p-6 sm:p-10 bg-slate-950 bg-cover bg-center bg-no-repeat overflow-hidden">
+  <div id="screenRole" class="relative flex-1 min-h-[100dvh] h-[100dvh] sm:h-auto sm:min-h-screen flex flex-col items-center justify-between p-4 pb-6 sm:p-10 bg-slate-950 bg-cover bg-center bg-no-repeat overflow-hidden">
     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent pointer-events-none"></div>
 
-    <header class="relative z-10 w-full flex justify-center pt-2 sm:pt-4">
+    <header class="relative z-10 w-full flex justify-center pt-1 sm:pt-4">
       <img
         id="welcomeLogoImg"
         src="./logo_kippenracer.png"
         alt="Kippenracer"
-        class="w-auto max-w-[88vw] sm:max-w-md max-h-28 sm:max-h-36 object-contain drop-shadow-[0_6px_0_rgba(63,34,16,0.9)]"
+        class="w-auto max-w-[85vw] sm:max-w-xl md:max-w-2xl lg:max-w-3xl xl:max-w-4xl max-h-24 sm:max-h-40 md:max-h-48 lg:max-h-60 xl:max-h-72 object-contain"
       />
     </header>
 
-    <div class="relative z-10 max-w-lg w-full text-center pb-4 sm:pb-8">
-      <p class="text-white text-base sm:text-lg font-semibold mb-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+    <div class="relative z-10 max-w-lg w-full text-center pb-2 sm:pb-8">
+      <p class="text-white text-sm sm:text-lg font-semibold mb-3 sm:mb-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
         Speel live op het grote scherm met iedereen op zijn <strong>eigen telefoon</strong>!
       </p>
 
-      <div class="space-y-3.5">
-        <button id="btnPickHost" class="btn-tap kr-btn w-full py-4 sm:py-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xl sm:text-2xl cursor-pointer">
+      <div class="space-y-2.5 sm:space-y-3.5">
+        <button id="btnPickHost" class="btn-tap kr-btn w-full py-3 sm:py-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-lg sm:text-2xl cursor-pointer">
           📺 Ik ben het TV / Laptop-scherm
         </button>
-        <button id="btnPickPlayer" class="btn-tap kr-btn w-full py-4 sm:py-5 rounded-2xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xl sm:text-2xl cursor-pointer">
+        <button id="btnPickPlayer" class="btn-tap kr-btn w-full py-3 sm:py-5 rounded-2xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-lg sm:text-2xl cursor-pointer">
           📱 Ik speel mee op mijn telefoon
         </button>
       </div>
@@ -102,7 +104,7 @@
   <div id="screenHost" class="hidden flex-1 flex-col h-screen overflow-hidden">
     <header class="shrink-0 bg-slate-900/95 border-b border-slate-700 px-4 py-3 flex flex-wrap items-center justify-between gap-3 z-20">
       <div class="flex items-center gap-3">
-        <span class="text-3xl">🐔</span>
+        <img src="./favicon.png" alt="Kip Racer" class="w-10 h-10 object-contain shrink-0 select-none" />
         <div>
           <h2 class="text-xl font-bold text-amber-400 leading-none">Kip Racer — TV</h2>
           <p class="text-xs text-slate-400" id="hostHeaderInfo">Ronde 1 van 5 • Wachten op spelers</p>
@@ -168,7 +170,7 @@
         ></video>
         <div class="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/25 to-transparent pointer-events-none"></div>
         <div class="relative z-10 max-w-4xl w-full mx-auto pt-4">
-          <div class="text-5xl mb-3 drop-shadow">🤫</div>
+          <img src="./kip_geheim.png" alt="Geheime keuze" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-3 object-contain select-none" />
           <h3 class="text-3xl sm:text-4xl font-bold text-white mb-2 drop-shadow-lg">Kies in het geheim op je telefoon!</h3>
           <p class="text-slate-100 mb-6 drop-shadow">Zodra <strong>iedereen</strong> heeft ingestuurd, start de race automatisch.</p>
           <div id="hostReadyGrid" class="flex flex-wrap justify-center gap-3 mb-6"></div>
@@ -257,7 +259,7 @@
           <img
             src="./logo_kippenracer.png"
             alt="Kippenracer"
-            class="w-auto max-w-[75vw] max-h-20 object-contain drop-shadow-[0_3px_0_rgba(63,34,16,0.7)]"
+            class="w-auto max-w-[75vw] max-h-20 object-contain"
           />
         </div>
         <h2 class="text-3xl font-bold kr-title text-center mb-1">Meedoen 📱</h2>
