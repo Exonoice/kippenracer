@@ -37,7 +37,7 @@
       -webkit-text-stroke: 1.5px #3f2210;
       text-shadow: 0 3px 0 #3f2210;
     }
-    /* Vlekkeloos loopende 3D-rotatie voor de Gouden Kipnugget */
+    /* Vlekkeloos lopende 3D-rotatie voor de Gouden Kipnugget */
     .nugget-stage {
       perspective: 700px;
     }
@@ -49,9 +49,9 @@
       100% { transform: rotateY(360deg) rotateZ(-4deg); }
     }
     @keyframes nuggetShimmer {
-      0%   { filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.75)) brightness(1); }
-      50%  { filter: drop-shadow(0 0 28px rgba(254, 240, 138, 0.95)) brightness(1.18); }
-      100% { filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.75)) brightness(1); }
+      0%   { filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.8)) brightness(1); }
+      50%  { filter: drop-shadow(0 0 34px rgba(254, 240, 138, 1)) brightness(1.18); }
+      100% { filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.8)) brightness(1); }
     }
     .nugget-spin {
       display: inline-block;
@@ -71,8 +71,18 @@
   <!-- =========================================================
        SCHERM 0: KIEZEN — TV / LAPTOP (HOST) OF TELEFOON (SPELER)
        ========================================================= -->
-  <div id="screenRole" class="relative flex-1 min-h-screen flex flex-col items-center justify-end p-6 sm:p-10 bg-slate-950 bg-cover bg-center bg-no-repeat overflow-hidden">
+  <div id="screenRole" class="relative flex-1 min-h-screen flex flex-col items-center justify-between p-6 sm:p-10 bg-slate-950 bg-cover bg-center bg-no-repeat overflow-hidden">
     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent pointer-events-none"></div>
+
+    <header class="relative z-10 w-full flex justify-center pt-2 sm:pt-4">
+      <img
+        id="welcomeLogoImg"
+        src="./logo_kippenracer.png"
+        alt="Kippenracer"
+        class="w-auto max-w-[88vw] sm:max-w-md max-h-28 sm:max-h-36 object-contain drop-shadow-[0_6px_0_rgba(63,34,16,0.9)]"
+      />
+    </header>
+
     <div class="relative z-10 max-w-lg w-full text-center pb-4 sm:pb-8">
       <p class="text-white text-base sm:text-lg font-semibold mb-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
         Speel live op het grote scherm met iedereen op zijn <strong>eigen telefoon</strong>!
@@ -109,7 +119,7 @@
     </header>
 
     <main class="flex-1 w-full min-h-0 flex flex-col relative">
-      <!-- Host Fase 1: Lobby & QR (bg_lobby.png fullscreen, geen box) -->
+      <!-- Host Fase 1: Lobby & QR -->
       <section id="hostLobby" class="relative w-full h-full flex-1 flex flex-col justify-start p-5 sm:p-8 overflow-y-auto bg-slate-950 bg-cover bg-center bg-no-repeat">
         <div class="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/25 to-transparent pointer-events-none"></div>
 
@@ -126,7 +136,7 @@
 
             <div class="mb-4">
               <p class="text-xs uppercase text-slate-200 font-bold mb-1.5 drop-shadow">Aangesloten spelers (<span id="hostPlayerCount">0</span>):</p>
-              <div id="hostPlayerList" class="flex flex-wrap gap-2 justify-center md:justify-start">
+              <div id="hostPlayerList" class="flex flex-wrap gap-2.5 justify-center md:justify-start">
                 <span class="text-slate-200 text-sm bg-slate-900/75 px-3 py-1 rounded-xl border border-slate-700/60">Nog niemand binnen...</span>
               </div>
             </div>
@@ -148,7 +158,7 @@
         </div>
       </section>
 
-      <!-- Host Fase 2: Wachten op geheime keuzes (bg_prepare.mp4 fullscreen, geen box) -->
+      <!-- Host Fase 2: Wachten op geheime keuzes -->
       <section id="hostWaiting" class="hidden relative w-full h-full flex-1 flex-col justify-start p-6 sm:p-10 text-center overflow-hidden bg-slate-950">
         <video
           id="waitingBgVideo"
@@ -171,7 +181,7 @@
         </div>
       </section>
 
-      <!-- Host Fase 3 & 4: De Race (volledige schermhoogte, geen stretch) -->
+      <!-- Host Fase 3 & 4: De Race -->
       <section id="hostRace" class="hidden w-full h-full flex-1 flex-col min-h-0">
         <div class="shrink-0 bg-slate-900/95 border-b border-slate-700 px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-10">
           <span class="text-base sm:text-lg font-bold text-amber-300" id="hostRaceStatus">Daar gaan ze!!</span>
@@ -207,13 +217,17 @@
         </div>
       </section>
 
-      <!-- Host Fase 5: Einduitslag (fullscreen bg_final.png) -->
+      <!-- Host Fase 5: Einduitslag -->
       <section id="hostFinal" class="hidden relative w-full h-full flex-1 flex-col items-center justify-center p-6 sm:p-10 text-center overflow-y-auto bg-slate-950 bg-cover bg-center bg-no-repeat">
         <div class="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/35 to-amber-950/65 pointer-events-none"></div>
         <div class="relative z-10 max-w-2xl w-full mx-auto flex flex-col items-center">
-          <div class="nugget-stage inline-flex items-center justify-center w-44 h-44 sm:w-56 sm:h-56 rounded-full bg-amber-300/90 border-[5px] border-amber-950 shadow-[0_8px_0_#3f2210,0_0_60px_rgba(251,191,36,0.85)] mb-4">
-            <img src="./gouden_kipnugget.png" alt="Gouden Kipnugget" class="nugget-spin w-36 h-36 sm:w-48 sm:h-48 object-contain select-none" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-            <span class="nugget-spin text-7xl sm:text-8xl select-none" style="display:none;">🍗</span>
+          <div class="nugget-stage inline-flex items-center justify-center w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-amber-300/95 border-4 border-amber-950 shadow-[0_8px_0_#3f2210,0_0_65px_rgba(251,191,36,0.9)] mb-4 p-2">
+            <img
+              id="hostNuggetImg"
+              src="./gouden_kipnugget.png"
+              alt="Gouden Kipnugget"
+              class="nugget-spin w-full h-full object-contain select-none"
+            />
           </div>
           <p class="inline-block px-4 py-1 rounded-full bg-amber-400 border-[3px] border-amber-950 text-amber-950 text-xs font-bold uppercase tracking-widest mb-2 shadow-[0_3px_0_#3f2210]">
             Einduitslag • Na 5 ronden
@@ -239,6 +253,13 @@
 
     <div class="relative z-10 max-w-md w-full my-auto">
       <section id="playerJoin" class="kr-card rounded-3xl p-5 sm:p-6">
+        <div class="flex justify-center mb-2">
+          <img
+            src="./logo_kippenracer.png"
+            alt="Kippenracer"
+            class="w-auto max-w-[75vw] max-h-20 object-contain drop-shadow-[0_3px_0_rgba(63,34,16,0.7)]"
+          />
+        </div>
         <h2 class="text-3xl font-bold kr-title text-center mb-1">Meedoen 📱</h2>
         <p class="text-sm text-amber-950/80 font-medium text-center mb-4">Kies je naam, avatar en de 4-letter code van TV!</p>
 
@@ -338,6 +359,15 @@
   </div>
 
   <script>
+    // Vangnet zodat eventuele scriptfouten zichtbaar worden op mobiel
+    window.addEventListener('error', (ev) => {
+      const errEl = document.getElementById('playerJoinError');
+      if (errEl) {
+        errEl.textContent = `Scriptfout: ${ev.message || 'onbekend'}`;
+        errEl.classList.remove('hidden');
+      }
+    });
+
     const FIREBASE_DB_URL = "https://kippenracer-default-rtdb.europe-west1.firebasedatabase.app";
 
     const DB = FIREBASE_DB_URL.replace(/\/$/, "");
@@ -360,17 +390,29 @@
     const BASE_STEP_CHANCE = 0.52;
     const DOPING_DELTA = 0.06;
     const STEENTJES_DELTA = 0.055;
+
     // 16 custom avatar PNG's (avatar_1.png t/m avatar_16.png) met emoji-fallback
     const AVATARS = Array.from({ length: 16 }, (_, i) => `avatar_${i + 1}.png`);
     const AVATAR_FALLBACKS = ['🐔', '🦊', '🐼', '🐸', '🦁', '🦄', '🐧', '🐙', '🦖', '🐮', '🐷', '🦉', '🐻', '🐯', '🐵', '🐶'];
 
-    function renderAvatarHtml(av, sizeClass = 'w-7 h-7') {
+    function renderAvatarHtml(av, sizeClass = 'w-10 h-10') {
       if (typeof av === 'string' && av.endsWith('.png')) {
         const idx = Math.max(0, AVATARS.indexOf(av));
         const fb = AVATAR_FALLBACKS[idx] || '🐔';
-        return `<img src="${av}" alt="avatar" class="${sizeClass} rounded-lg object-cover inline-block align-middle" onerror="this.replaceWith(document.createTextNode('${fb}'))" />`;
+        return `<img src="./${av}" alt="avatar" class="${sizeClass} rounded-xl object-cover inline-block align-middle border-2 border-amber-950/50 bg-white" onerror="this.replaceWith(document.createTextNode('${fb}'))" />`;
       }
       return `<span class="inline-block align-middle">${av || '🐔'}</span>`;
+    }
+
+    // Fallback voor de Gouden Kipnugget op TV
+    const hostNuggetImg = document.getElementById('hostNuggetImg');
+    if (hostNuggetImg) {
+      hostNuggetImg.addEventListener('error', () => {
+        const span = document.createElement('span');
+        span.className = 'nugget-spin text-7xl select-none';
+        span.textContent = '🍗';
+        hostNuggetImg.replaceWith(span);
+      }, { once: true });
     }
 
     // Alle assets staan direct in de hoofdmap (main)
@@ -385,6 +427,9 @@
         phonePick: 'bg_phone_pick.png',
         phoneFinal: 'bg_phone_final.png',
       },
+      logo: './logo_kippenracer.png',
+      nugget: './gouden_kipnugget.png',
+      steentjes: './steentjes.png',
       hunter: {
         idle: 'hunter_idle.png',
         aim: 'hunter_aim.png',
@@ -416,8 +461,9 @@
     loadAsset(ASSETS.bg.phoneJoin);
     loadAsset(ASSETS.bg.phonePick);
     loadAsset(ASSETS.bg.phoneFinal);
-    loadAsset('./gouden_kipnugget.png');
-    loadAsset('steentjes.png');
+    loadAsset(ASSETS.logo);
+    loadAsset(ASSETS.nugget);
+    loadAsset(ASSETS.steentjes);
     AVATARS.forEach(loadAsset);
     Object.values(ASSETS.hunter).forEach(loadAsset);
 
@@ -444,7 +490,6 @@
       }
     }
 
-    // Welkomstscherm achtergrond direct toepassen
     applySectionBg('screenRole', ASSETS.bg.welkom);
 
     const CHICKENS = [
@@ -536,6 +581,7 @@
       hunterShotTargetId: null,
       hunterPauseTimer: 0,
       hunterFlashTimer: 0,
+      splashDroplets: [],
       countdownTimer: 0,
       raceElapsed: 0,
       winnerId: null,
@@ -633,7 +679,7 @@
       document.getElementById('hostPlayerCount').textContent = list.length;
       document.getElementById('btnHostStartRound').disabled = list.length === 0;
       document.getElementById('hostPlayerList').innerHTML = list.length
-        ? list.map((p) => `<span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-amber-50 border-2 border-amber-950 text-amber-950 font-bold text-base shadow-sm">${renderAvatarHtml(p.avatar, 'w-12 h-12')} ${p.name}</span>`).join('')
+        ? list.map((p) => `<span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-50 border-[3px] border-amber-950 text-amber-950 font-bold text-base shadow">${renderAvatarHtml(p.avatar, 'w-12 h-12')} ${p.name}</span>`).join('')
         : '<span class="text-slate-200 text-sm bg-slate-900/75 px-3 py-1 rounded-xl border border-slate-700/60">Nog niemand binnen...</span>';
     }
 
@@ -681,12 +727,12 @@
 
       document.getElementById('hostFinalStandings').innerHTML = sorted.map((p, idx) => `
         <div class="flex items-center justify-between px-4 py-3 rounded-2xl border-[3px] ${idx === 0 ? 'bg-amber-300 border-amber-950 shadow-[0_3px_0_#3f2210] text-amber-950' : 'bg-white border-amber-950/35 text-amber-950'}">
-          <div class="flex items-center gap-3">
-            <span class="font-black text-lg w-6 text-center">${idx === 0 ? '🥇' : idx + 1 + '.'}</span>
+          <div class="flex items-center gap-3.5">
+            <span class="font-black text-xl w-7 text-center">${idx === 0 ? '🥇' : idx + 1 + '.'}</span>
             ${renderAvatarHtml(p.avatar, 'w-14 h-14')}
             <span class="font-bold text-xl">${p.name}</span>
           </div>
-          <span class="font-mono font-black text-xl">${p.score} pt</span>
+          <span class="font-mono font-black text-2xl">${p.score} pt</span>
         </div>
       `).join('');
 
@@ -779,6 +825,29 @@
       }
     }
 
+    function spawnWaterSplash(victim) {
+      const laneAreaTop = TRACK_LANE_TOP;
+      const laneAreaH = TRACK_LANE_BOTTOM - TRACK_LANE_TOP;
+      const laneWorldH = laneAreaH / NUM_CHICKENS;
+      const vyWorld = laneAreaTop + (victim.laneIndex + 0.5) * laneWorldH;
+
+      hostState.splashDroplets = [];
+      for (let i = 0; i < 26; i++) {
+        const angle = (Math.random() - 0.5) * Math.PI * 1.4;
+        const speed = 180 + Math.random() * 340;
+        hostState.splashDroplets.push({
+          x: victim.x,
+          y: vyWorld,
+          vx: Math.cos(angle) * speed - 90,
+          vy: Math.sin(angle) * speed - 120,
+          r: 5 + Math.random() * 8,
+          life: 0.55 + Math.random() * 0.35,
+          maxLife: 0.9,
+          color: Math.random() < 0.5 ? '#38bdf8' : '#e0f2fe',
+        });
+      }
+    }
+
     function startHostRace() {
       cancelAnimationFrame(hostState.animId);
       hostState.phase = 'INTRO_PAN';
@@ -790,6 +859,7 @@
       hostState.cameraZoom = 2.2;
       hostState.winnerId = null;
       hostState.confetti = [];
+      hostState.splashDroplets = [];
       hostState.hunterActive = false;
       hostState.hunterFired = false;
       hostState.hunterStandDown = false;
@@ -820,10 +890,11 @@
         won: false,
         stepChance: BASE_STEP_CHANCE,
         bouncePhase: Math.random() * Math.PI * 2,
-        pebbles: Array.from({ length: 14 }, () => ({
-          rx: Math.random() * 0.88 + 0.06,
-          ry: (Math.random() - 0.5) * 0.6,
-          r: 2.5 + Math.random() * 3.5,
+        pebbles: Array.from({ length: 12 }, () => ({
+          rx: Math.random() * 0.86 + 0.07,
+          ry: (Math.random() - 0.5) * 0.52,
+          size: 13 + Math.random() * 8,
+          rot: (Math.random() - 0.5) * 0.45,
         })),
       }));
 
@@ -874,6 +945,14 @@
       const INTRO_DURATION = 6.0;
 
       const tick = () => {
+        hostState.splashDroplets.forEach((d) => {
+          d.x += d.vx * TICK_DT;
+          d.y += d.vy * TICK_DT;
+          d.vy += 680 * TICK_DT;
+          d.life -= TICK_DT;
+        });
+        hostState.splashDroplets = hostState.splashDroplets.filter((d) => d.life > 0);
+
         if (hostState.phase === 'INTRO_PAN') {
           hostState.introTimer += TICK_DT;
           if (hostState.introTimer >= INTRO_DURATION) {
@@ -946,10 +1025,11 @@
               leader.shotByHunter = true;
               leader.dnf = true;
               hostState.phase = 'HUNTER_PAUSE';
-              hostState.hunterPauseTimer = 0.55;
-              hostState.hunterFlashTimer = 0.38;
-              document.getElementById('hostRaceStatus').textContent = `💥 PANG! De Jager schoot Kip #${leader.id} eruit!`;
-              document.getElementById('hostHunterBadge').textContent = 'JAGER: GESCHOTEN!';
+              hostState.hunterPauseTimer = 0.65;
+              hostState.hunterFlashTimer = 0.55;
+              spawnWaterSplash(leader);
+              document.getElementById('hostRaceStatus').textContent = `💦 SPLASH! De Jager spoot Kip #${leader.id} eruit!`;
+              document.getElementById('hostHunterBadge').textContent = 'JAGER: SPLASH!';
               return;
             } else {
               hostState.hunterStandDown = true;
@@ -1039,10 +1119,86 @@
       }
     }
 
+    function drawCartoonRockPebble(ctx, sx, sy, size, rot) {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(rot);
+
+      // Subtiele slagschaduw op de baan
+      ctx.fillStyle = 'rgba(28, 16, 8, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(2, size * 0.36, size * 0.62, size * 0.26, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Winter-cartoon rotsblokje
+      ctx.fillStyle = '#64748b';
+      ctx.strokeStyle = '#3f2210';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.58, size * 0.22);
+      ctx.lineTo(-size * 0.44, -size * 0.32);
+      ctx.lineTo(0.05 * size, -size * 0.52);
+      ctx.lineTo(size * 0.54, -size * 0.22);
+      ctx.lineTo(size * 0.6, size * 0.26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sneeuwhoedje bovenop
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.44, -size * 0.24);
+      ctx.quadraticCurveTo(-size * 0.1, -size * 0.62, size * 0.48, -size * 0.22);
+      ctx.quadraticCurveTo(size * 0.16, -size * 0.1, -size * 0.44, -size * 0.24);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawWaterSplashBurst(ctx, cx, cy, scale) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const spikes = 10;
+      const outerR = 46 * scale;
+      const innerR = 20 * scale;
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#3f2210';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / spikes;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath();
+      ctx.arc(0, 0, 14 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(-0.14);
+      ctx.font = `900 ${Math.round(28 * scale)}px Fredoka, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#3f2210';
+      ctx.strokeText('SPLASH!', 0, -34 * scale);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillText('SPLASH!', 0, -34 * scale);
+      ctx.restore();
+    }
+
     function drawHostCanvas(ctx, w, h) {
       ctx.clearRect(0, 0, w, h);
 
-      // Uniforme schaal zodat bg_race.png (4263×1080) nooit stretcht, mét droneshot-zoom tijdens INTRO_PAN
       const baseScale = h / TRACK_HEIGHT;
       const zoom = hostState.cameraZoom || 1;
       const scale = baseScale * zoom;
@@ -1069,6 +1225,7 @@
         ctx.drawImage(raceBgImg, toScreenX(0), toScreenY(0), TRACK_WIDTH * scale, TRACK_HEIGHT * scale);
       }
 
+      const steentjesImg = loadAsset(ASSETS.steentjes);
       hostState.racers.forEach((r, idx) => {
         const y0 = toScreenY(laneAreaTop + idx * laneWorldH);
         if (!raceBgImg) {
@@ -1079,63 +1236,27 @@
         }
 
         if (r.steentjes) {
-          const steenImg = loadAsset('steentjes.png');
           r.pebbles.forEach((pb) => {
             const wx = START_LINE_X + pb.rx * RUN_DISTANCE;
             const sx = toScreenX(wx);
-            if (sx >= -30 && sx <= w + 30) {
+            if (sx >= -40 && sx <= w + 40) {
               const sy = y0 + laneScreenH * 0.5 + pb.ry * laneScreenH;
-              const size = (pb.r * 2.1) * scale * 1.15;
-              if (steenImg) {
-                ctx.drawImage(steenImg, sx - size, sy - size, size * 2, size * 2);
-              } else {
-                // Cartoon-rotsblokje met sneeuwhoedje (geen waarschuwingsgloed)
+              const sz = pb.size * zoom;
+              if (steentjesImg) {
                 ctx.save();
                 ctx.translate(sx, sy);
-                // Slagschaduw op de zandbaan
-                ctx.fillStyle = 'rgba(41, 24, 13, 0.35)';
-                ctx.beginPath();
-                ctx.ellipse(0, size * 0.45, size * 0.85, size * 0.32, 0, 0, Math.PI * 2);
-                ctx.fill();
-                // Steenbody (facetten)
-                ctx.fillStyle = '#64748b';
-                ctx.strokeStyle = '#3f2210';
-                ctx.lineWidth = Math.max(1.5, 2.2 * zoom);
-                ctx.beginPath();
-                ctx.moveTo(-size * 0.72, size * 0.38);
-                ctx.lineTo(-size * 0.55, -size * 0.28);
-                ctx.lineTo(-size * 0.08, -size * 0.55);
-                ctx.lineTo(size * 0.58, -size * 0.22);
-                ctx.lineTo(size * 0.75, size * 0.38);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-                // Lichtere bovenkant / facet
-                ctx.fillStyle = '#94a3b8';
-                ctx.beginPath();
-                ctx.moveTo(-size * 0.5, -size * 0.22);
-                ctx.lineTo(-size * 0.08, -size * 0.5);
-                ctx.lineTo(size * 0.45, -size * 0.18);
-                ctx.lineTo(0, size * 0.05);
-                ctx.closePath();
-                ctx.fill();
-                // Sneeuwhoedje
-                ctx.fillStyle = '#f8fafc';
-                ctx.beginPath();
-                ctx.moveTo(-size * 0.46, -size * 0.22);
-                ctx.quadraticCurveTo(-size * 0.08, -size * 0.62, size * 0.38, -size * 0.25);
-                ctx.quadraticCurveTo(size * 0.12, -size * 0.08, -size * 0.08, -size * 0.16);
-                ctx.quadraticCurveTo(-size * 0.26, -size * 0.06, -size * 0.46, -size * 0.22);
-                ctx.closePath();
-                ctx.fill();
+                ctx.rotate(pb.rot);
+                ctx.drawImage(steentjesImg, -sz * 0.7, -sz * 0.7, sz * 1.4, sz * 1.4);
                 ctx.restore();
+              } else {
+                drawCartoonRockPebble(ctx, sx, sy, sz, pb.rot);
               }
             }
           });
         }
       });
 
-      // Jager met dynamische sprite-animatie (idle / aim / shoot / down), 1:1 verhouding
+      // Jager met waterpistool
       const hunterSX = toScreenX(HUNTER_SPEC.x);
       const hunterSY = toScreenY(HUNTER_SPEC.y);
       const hunterSW = HUNTER_SPEC.w * scale;
@@ -1154,88 +1275,37 @@
       }
 
       if (hostState.hunterFlashTimer > 0 && hostState.hunterShotTargetId !== null) {
-        const flashP = hostState.hunterFlashTimer / 0.38; // 1 -> 0
         const victim = hostState.racers.find((r) => r.id === hostState.hunterShotTargetId);
         if (victim) {
           const vx = toScreenX(victim.x);
           const vy = toScreenY(laneAreaTop + (victim.laneIndex + 0.5) * laneWorldH);
-          // Cartooneske waterstraal van het waterpistool naar de kip
+          const hx = hunterSX + hunterSW * 0.35;
+          const hy = hunterSY + hunterSH * 0.58;
+
+          // Waterstraal met witte schuimkern
           ctx.save();
-          ctx.strokeStyle = '#38bdf8';
           ctx.lineCap = 'round';
-          ctx.lineWidth = 10 * flashP + 3;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 14 * zoom;
           ctx.beginPath();
-          ctx.moveTo(hunterSX + hunterSW * 0.25, hunterSY + hunterSH * 0.52);
+          ctx.moveTo(hx, hy);
           ctx.lineTo(vx, vy);
           ctx.stroke();
 
           ctx.strokeStyle = '#e0f2fe';
-          ctx.lineWidth = 4 * flashP + 1;
+          ctx.lineWidth = 5 * zoom;
           ctx.beginPath();
-          ctx.moveTo(hunterSX + hunterSW * 0.25, hunterSY + hunterSH * 0.52);
+          ctx.moveTo(hx, hy);
           ctx.lineTo(vx, vy);
           ctx.stroke();
           ctx.restore();
+
+          drawWaterSplashBurst(ctx, hx, hy, Math.max(0.75, zoom * 0.9));
+          drawWaterSplashBurst(ctx, vx, vy, Math.max(0.85, zoom));
         }
-
-        // Cartooneske "SPLASH!" waterspetter rond de jager
-        const cx = hunterSX + hunterSW * 0.2;
-        const cy = hunterSY + hunterSH * 0.45;
-        const outerR = hunterSW * (0.48 + (1 - flashP) * 0.18);
-        const innerR = outerR * 0.52;
-        const spikes = 9;
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.fillStyle = '#38bdf8';
-        ctx.strokeStyle = '#3f2210';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        for (let i = 0; i < spikes * 2; i++) {
-          const r = i % 2 === 0 ? outerR : innerR;
-          const a = (i * Math.PI) / spikes - Math.PI / 2;
-          const px = Math.cos(a) * r;
-          const py = Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Waterdruppels i.p.v. rookwolkje
-        ctx.globalAlpha = Math.min(1, flashP * 1.4);
-        ctx.fillStyle = '#e0f2fe';
-        ctx.strokeStyle = '#0284c7';
-        ctx.lineWidth = 2;
-        const drops = [
-          { x: -outerR * 0.58, y: -outerR * 0.32, r: outerR * 0.12 },
-          { x: -outerR * 0.28, y: -outerR * 0.62, r: outerR * 0.10 },
-          { x: outerR * 0.48,  y: -outerR * 0.40, r: outerR * 0.11 },
-          { x: -outerR * 0.45, y: outerR * 0.42,  r: outerR * 0.09 },
-        ];
-        drops.forEach((d) => {
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        });
-
-        // Comic-tekst "SPLASH!"
-        ctx.globalAlpha = 1;
-        ctx.rotate(-0.18);
-        ctx.font = `900 ${Math.round(Math.max(20, hunterSW * 0.24))}px Fredoka, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.lineWidth = 6;
-        ctx.strokeStyle = '#3f2210';
-        ctx.strokeText('SPLASH!', 0, 0);
-        ctx.fillStyle = '#f0f9ff';
-        ctx.fillText('SPLASH!', 0, 0);
-        ctx.restore();
       }
 
-      // Kippen: juiste bestandsnamen + sprites blijven ook na de finish behouden
+      // Kippen
       hostState.racers.forEach((r) => {
         const sx = toScreenX(r.x);
         const bounce = (!r.dnf && hostState.phase === 'RACING')
@@ -1295,6 +1365,22 @@
           ctx.fillText(r.dnf ? 'X' : `#${r.id}`, 0, 0.5);
         }
 
+        ctx.restore();
+      });
+
+      // Rondvliegende waterdruppels
+      hostState.splashDroplets.forEach((d) => {
+        const sx = toScreenX(d.x);
+        const sy = toScreenY(d.y);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, d.life / d.maxLife);
+        ctx.fillStyle = d.color;
+        ctx.strokeStyle = '#0369a1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy, d.r * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
         ctx.restore();
       });
 
@@ -1404,12 +1490,23 @@
       if (!grid) return;
       grid.innerHTML = AVATARS.map((av, idx) => {
         const active = myAvatar === av;
+        const fb = AVATAR_FALLBACKS[idx] || '🐔';
         return `
           <button type="button" data-av="${av}" class="btn-tap aspect-square rounded-xl p-0.5 flex items-center justify-center border-[3px] cursor-pointer ${active ? 'bg-amber-300 border-amber-950 scale-105 shadow-[0_3px_0_#3f2210]' : 'bg-white border-amber-950/40 hover:border-amber-950'}">
-            <img src="${av}" alt="Avatar ${idx + 1}" class="w-full h-full object-contain rounded-lg" onerror="this.replaceWith(document.createTextNode('${AVATAR_FALLBACKS[idx]}'))" />
+            <img src="./${av}" alt="Avatar ${idx + 1}" class="w-full h-full object-contain rounded-lg" data-fb="${fb}" />
           </button>
         `;
       }).join('');
+
+      grid.querySelectorAll('img').forEach((img) => {
+        img.addEventListener('error', () => {
+          const span = document.createElement('span');
+          span.className = 'text-2xl select-none';
+          span.textContent = img.dataset.fb || '🐔';
+          img.replaceWith(span);
+        }, { once: true });
+      });
+
       grid.querySelectorAll('button').forEach((btn) => {
         btn.addEventListener('click', () => {
           myAvatar = btn.dataset.av;
@@ -1427,57 +1524,68 @@
       if (prefillCode) document.getElementById('inpRoomCode').value = prefillCode;
     }
 
-    document.getElementById('btnPlayerConnect').addEventListener('click', async () => {
-      const nameInput = document.getElementById('inpPlayerName').value.trim();
-      const code = document.getElementById('inpRoomCode').value.trim().toUpperCase();
-      const errEl = document.getElementById('playerJoinError');
-      const btn = document.getElementById('btnPlayerConnect');
+    const connectBtn = document.getElementById('btnPlayerConnect');
+    if (connectBtn) {
+      connectBtn.addEventListener('click', async () => {
+        const nameInput = document.getElementById('inpPlayerName').value.trim();
+        const code = document.getElementById('inpRoomCode').value.trim().toUpperCase();
+        const errEl = document.getElementById('playerJoinError');
 
-      myPlayerName = nameInput || 'Speler';
-      if (code.length < 4) {
-        errEl.textContent = 'Vul de 4-letter kamercode van het TV-scherm in.';
-        show('playerJoinError');
-        return;
-      }
-
-      hide('playerJoinError');
-      btn.disabled = true;
-      btn.textContent = 'Verbinden...';
-
-      try {
-        const room = await fbGet(`rooms/${code}`);
-        if (!room) {
-          errEl.textContent = `Kamercode "${code}" niet gevonden. Staat het TV-scherm open?`;
+        myPlayerName = nameInput || 'Speler';
+        if (code.length < 4) {
+          errEl.textContent = 'Vul de 4-letter kamercode van het TV-scherm in.';
           show('playerJoinError');
-          btn.disabled = false;
-          btn.textContent = 'Verbinden met TV ✓';
           return;
         }
 
-        myRoomCode = code;
-        await fbPut(`rooms/${myRoomCode}/players/${myPlayerId}`, {
-          name: myPlayerName,
-          avatar: myAvatar,
-          score: 0,
-          lastGained: 0,
-          choice: null,
-        });
+        hide('playerJoinError');
+        connectBtn.disabled = true;
+        connectBtn.textContent = 'Verbinden...';
 
-        hide('playerJoin');
-        show('playerWait');
-        applySectionBg('screenPlayer', ASSETS.bg.phoneJoin);
-        document.getElementById('playerWaitEmoji').innerHTML = renderAvatarHtml(myAvatar, 'w-20 h-20');
-        document.getElementById('playerWaitTitle').textContent = `Welkom, ${myPlayerName}!`;
-        document.getElementById('playerWaitSub').textContent = 'Kijk naar het grote scherm. De ronde begint zo!';
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-        playerPollTimer = setInterval(pollPlayerRoom, 900);
-      } catch (e) {
-        errEl.textContent = 'Kon niet verbinden met Firebase. Controleer je internet of de database-regels.';
-        show('playerJoinError');
-        btn.disabled = false;
-        btn.textContent = 'Verbinden met TV ✓';
-      }
-    });
+        try {
+          const res = await fetch(`${DB}/rooms/${code}.json`, { signal: controller.signal });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const room = await res.json();
+
+          if (!room) {
+            errEl.textContent = `Kamercode "${code}" niet gevonden. Staat het TV-scherm open?`;
+            show('playerJoinError');
+            return;
+          }
+
+          myRoomCode = code;
+          await fbPut(`rooms/${myRoomCode}/players/${myPlayerId}`, {
+            name: myPlayerName,
+            avatar: myAvatar,
+            score: 0,
+            lastGained: 0,
+            choice: null,
+          });
+
+          hide('playerJoin');
+          show('playerWait');
+          applySectionBg('screenPlayer', ASSETS.bg.phoneJoin);
+          document.getElementById('playerWaitEmoji').innerHTML = renderAvatarHtml(myAvatar, 'w-28 h-28');
+          document.getElementById('playerWaitTitle').textContent = `Welkom, ${myPlayerName}!`;
+          document.getElementById('playerWaitSub').textContent = 'Kijk naar het grote scherm. De ronde begint zo!';
+
+          if (playerPollTimer) clearInterval(playerPollTimer);
+          playerPollTimer = setInterval(pollPlayerRoom, 900);
+        } catch (e) {
+          errEl.textContent = e.name === 'AbortError'
+            ? 'Verbinding duurt te lang (timeout). Controleer Firebase of je netwerk.'
+            : `Verbinden mislukt (${e.message || 'onbekend'}).`;
+          show('playerJoinError');
+        } finally {
+          clearTimeout(timeoutId);
+          connectBtn.disabled = false;
+          connectBtn.textContent = 'Verbinden met TV ✓';
+        }
+      });
+    }
 
     async function pollPlayerRoom() {
       try {
@@ -1495,7 +1603,7 @@
           myPick = { round: room.round, bet: 1, action: 'none', targets: [] };
           applySectionBg('screenPlayer', ASSETS.bg.phonePick);
           document.getElementById('playerRoundLabel').textContent = `Ronde ${room.round}`;
-          document.getElementById('playerNameBadge').innerHTML = `${renderAvatarHtml(myAvatar, 'w-9 h-9')} <span>${myPlayerName}</span>`;
+          document.getElementById('playerNameBadge').innerHTML = `${renderAvatarHtml(myAvatar, 'w-10 h-10')} <span>${myPlayerName}</span>`;
           hide('playerWait');
           hide('playerResult');
           hide('playerGoBadge');
@@ -1536,7 +1644,7 @@
             const g = typeof pl.lastGained === 'number' ? pl.lastGained : 0;
             return `
             <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white border-[3px] ${g > 0 ? 'border-emerald-600' : (idx === 0 ? 'border-amber-500' : 'border-amber-950/40')} text-sm text-amber-950">
-              <span class="font-bold flex items-center gap-2">
+              <span class="font-bold flex items-center gap-2.5">
                 ${renderAvatarHtml(pl.avatar, 'w-10 h-10')}
                 <span>${pl.name || 'Speler'}</span>
               </span>
@@ -1555,19 +1663,32 @@
           const allPlayers = room.players ? Object.values(room.players) : [];
           allPlayers.sort((a, b) => (b.score || 0) - (a.score || 0));
           const top = allPlayers[0];
-          document.getElementById('playerResultEmoji').innerHTML = `
-            <div class="nugget-stage inline-flex items-center justify-center w-36 h-36 rounded-full bg-amber-300/90 border-[5px] border-amber-950 shadow-[0_6px_0_#3f2210,0_0_40px_rgba(251,191,36,0.75)] mb-2">
-              <img src="./gouden_kipnugget.png" alt="Gouden Kipnugget" class="nugget-spin w-28 h-28 object-contain select-none" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-              <span class="nugget-spin text-6xl select-none" style="display:none;">🍗</span>
+          const emojiContainer = document.getElementById('playerResultEmoji');
+          emojiContainer.innerHTML = `
+            <div class="nugget-stage inline-flex items-center justify-center w-28 h-28 rounded-full bg-amber-300 border-4 border-amber-950 shadow-[0_6px_0_#3f2210,0_0_45px_rgba(251,191,36,0.85)] mb-1 p-1.5">
+              <img
+                src="./gouden_kipnugget.png"
+                alt="Gouden Kipnugget"
+                class="nugget-spin w-full h-full object-contain select-none"
+              />
             </div>
           `;
+          const nuggetImg = emojiContainer.querySelector('img');
+          if (nuggetImg) {
+            nuggetImg.addEventListener('error', () => {
+              const span = document.createElement('span');
+              span.className = 'nugget-spin text-6xl select-none';
+              span.textContent = '🍗';
+              nuggetImg.replaceWith(span);
+            }, { once: true });
+          }
           document.getElementById('playerResultTitle').textContent = top
             ? `${top.name} wint de Gouden Kipnugget!`
             : 'Einduitslag!';
           document.getElementById('playerResultSub').textContent = 'Eindstand na alle 5 ronden:';
           document.getElementById('playerResultScores').innerHTML = allPlayers.map((pl, idx) => `
             <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border-[3px] ${idx === 0 ? 'bg-amber-300 border-amber-950 shadow-[0_3px_0_#3f2210]' : 'bg-white border-amber-950/40'} text-sm text-amber-950">
-              <span class="font-bold flex items-center gap-2">
+              <span class="font-bold flex items-center gap-2.5">
                 <span class="w-5 text-center">${idx === 0 ? '🥇' : idx + 1 + '.'}</span>
                 ${renderAvatarHtml(pl.avatar, 'w-12 h-12')}
                 <span>${pl.name || 'Speler'}</span>
