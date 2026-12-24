@@ -250,7 +250,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-amber-900 mb-1.5">Kies jouw avatar (1–16)</label>
-            <div id="playerAvatarGrid" class="grid grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+            <div id="playerAvatarGrid" class="grid grid-cols-4 gap-2 max-h-72 overflow-y-auto pr-1"></div>
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-amber-900 mb-1">Kamercode (van TV)</label>
@@ -417,6 +417,7 @@
     loadAsset(ASSETS.bg.phonePick);
     loadAsset(ASSETS.bg.phoneFinal);
     loadAsset('./gouden_kipnugget.png');
+    loadAsset('steentjes.png');
     AVATARS.forEach(loadAsset);
     Object.values(ASSETS.hunter).forEach(loadAsset);
 
@@ -632,7 +633,7 @@
       document.getElementById('hostPlayerCount').textContent = list.length;
       document.getElementById('btnHostStartRound').disabled = list.length === 0;
       document.getElementById('hostPlayerList').innerHTML = list.length
-        ? list.map((p) => `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border-2 border-amber-950 text-amber-950 font-bold text-sm shadow-sm">${renderAvatarHtml(p.avatar, 'w-6 h-6')} ${p.name}</span>`).join('')
+        ? list.map((p) => `<span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-amber-50 border-2 border-amber-950 text-amber-950 font-bold text-base shadow-sm">${renderAvatarHtml(p.avatar, 'w-12 h-12')} ${p.name}</span>`).join('')
         : '<span class="text-slate-200 text-sm bg-slate-900/75 px-3 py-1 rounded-xl border border-slate-700/60">Nog niemand binnen...</span>';
     }
 
@@ -682,8 +683,8 @@
         <div class="flex items-center justify-between px-4 py-3 rounded-2xl border-[3px] ${idx === 0 ? 'bg-amber-300 border-amber-950 shadow-[0_3px_0_#3f2210] text-amber-950' : 'bg-white border-amber-950/35 text-amber-950'}">
           <div class="flex items-center gap-3">
             <span class="font-black text-lg w-6 text-center">${idx === 0 ? '🥇' : idx + 1 + '.'}</span>
-            ${renderAvatarHtml(p.avatar, 'w-9 h-9')}
-            <span class="font-bold text-lg">${p.name}</span>
+            ${renderAvatarHtml(p.avatar, 'w-14 h-14')}
+            <span class="font-bold text-xl">${p.name}</span>
           </div>
           <span class="font-mono font-black text-xl">${p.score} pt</span>
         </div>
@@ -759,8 +760,8 @@
       document.getElementById('hostReadyGrid').innerHTML = list.map((p) => {
         const done = !!(p.choice && Number(p.choice.round) === hostState.round);
         return `
-          <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border-[3px] border-amber-950 font-bold text-base shadow ${done ? 'bg-emerald-400 text-amber-950' : 'bg-amber-50/95 text-amber-950/70'}">
-            ${done ? '✅' : '⏳'} ${renderAvatarHtml(p.avatar, 'w-7 h-7')} ${p.name}
+          <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border-[3px] border-amber-950 font-bold text-lg shadow ${done ? 'bg-emerald-400 text-amber-950' : 'bg-amber-50/95 text-amber-950/70'}">
+            ${done ? '✅' : '⏳'} ${renderAvatarHtml(p.avatar, 'w-12 h-12')} ${p.name}
           </div>
         `;
       }).join('');
@@ -1078,17 +1079,57 @@
         }
 
         if (r.steentjes) {
-          ctx.fillStyle = '#94a3b8';
-          ctx.strokeStyle = '#334155';
-          ctx.lineWidth = 1;
+          const steenImg = loadAsset('steentjes.png');
           r.pebbles.forEach((pb) => {
             const wx = START_LINE_X + pb.rx * RUN_DISTANCE;
             const sx = toScreenX(wx);
-            if (sx >= -20 && sx <= w + 20) {
-              ctx.beginPath();
-              ctx.arc(sx, y0 + laneScreenH * 0.5 + pb.ry * laneScreenH, pb.r * zoom, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.stroke();
+            if (sx >= -30 && sx <= w + 30) {
+              const sy = y0 + laneScreenH * 0.5 + pb.ry * laneScreenH;
+              const size = (pb.r * 2.1) * scale * 1.15;
+              if (steenImg) {
+                ctx.drawImage(steenImg, sx - size, sy - size, size * 2, size * 2);
+              } else {
+                // Cartoon-rotsblokje met sneeuwhoedje (geen waarschuwingsgloed)
+                ctx.save();
+                ctx.translate(sx, sy);
+                // Slagschaduw op de zandbaan
+                ctx.fillStyle = 'rgba(41, 24, 13, 0.35)';
+                ctx.beginPath();
+                ctx.ellipse(0, size * 0.45, size * 0.85, size * 0.32, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // Steenbody (facetten)
+                ctx.fillStyle = '#64748b';
+                ctx.strokeStyle = '#3f2210';
+                ctx.lineWidth = Math.max(1.5, 2.2 * zoom);
+                ctx.beginPath();
+                ctx.moveTo(-size * 0.72, size * 0.38);
+                ctx.lineTo(-size * 0.55, -size * 0.28);
+                ctx.lineTo(-size * 0.08, -size * 0.55);
+                ctx.lineTo(size * 0.58, -size * 0.22);
+                ctx.lineTo(size * 0.75, size * 0.38);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                // Lichtere bovenkant / facet
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.moveTo(-size * 0.5, -size * 0.22);
+                ctx.lineTo(-size * 0.08, -size * 0.5);
+                ctx.lineTo(size * 0.45, -size * 0.18);
+                ctx.lineTo(0, size * 0.05);
+                ctx.closePath();
+                ctx.fill();
+                // Sneeuwhoedje
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.moveTo(-size * 0.46, -size * 0.22);
+                ctx.quadraticCurveTo(-size * 0.08, -size * 0.62, size * 0.38, -size * 0.25);
+                ctx.quadraticCurveTo(size * 0.12, -size * 0.08, -size * 0.08, -size * 0.16);
+                ctx.quadraticCurveTo(-size * 0.26, -size * 0.06, -size * 0.46, -size * 0.22);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+              }
             }
           });
         }
@@ -1113,17 +1154,85 @@
       }
 
       if (hostState.hunterFlashTimer > 0 && hostState.hunterShotTargetId !== null) {
+        const flashP = hostState.hunterFlashTimer / 0.38; // 1 -> 0
         const victim = hostState.racers.find((r) => r.id === hostState.hunterShotTargetId);
         if (victim) {
           const vx = toScreenX(victim.x);
           const vy = toScreenY(laneAreaTop + (victim.laneIndex + 0.5) * laneWorldH);
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 5;
+          // Cartooneske waterstraal van het waterpistool naar de kip
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineCap = 'round';
+          ctx.lineWidth = 10 * flashP + 3;
           ctx.beginPath();
-          ctx.moveTo(hunterSX + hunterSW / 2, hunterSY + hunterSH / 2);
+          ctx.moveTo(hunterSX + hunterSW * 0.25, hunterSY + hunterSH * 0.52);
           ctx.lineTo(vx, vy);
           ctx.stroke();
+
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 4 * flashP + 1;
+          ctx.beginPath();
+          ctx.moveTo(hunterSX + hunterSW * 0.25, hunterSY + hunterSH * 0.52);
+          ctx.lineTo(vx, vy);
+          ctx.stroke();
+          ctx.restore();
         }
+
+        // Cartooneske "SPLASH!" waterspetter rond de jager
+        const cx = hunterSX + hunterSW * 0.2;
+        const cy = hunterSY + hunterSH * 0.45;
+        const outerR = hunterSW * (0.48 + (1 - flashP) * 0.18);
+        const innerR = outerR * 0.52;
+        const spikes = 9;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#3f2210';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * Math.PI) / spikes - Math.PI / 2;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Waterdruppels i.p.v. rookwolkje
+        ctx.globalAlpha = Math.min(1, flashP * 1.4);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2;
+        const drops = [
+          { x: -outerR * 0.58, y: -outerR * 0.32, r: outerR * 0.12 },
+          { x: -outerR * 0.28, y: -outerR * 0.62, r: outerR * 0.10 },
+          { x: outerR * 0.48,  y: -outerR * 0.40, r: outerR * 0.11 },
+          { x: -outerR * 0.45, y: outerR * 0.42,  r: outerR * 0.09 },
+        ];
+        drops.forEach((d) => {
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Comic-tekst "SPLASH!"
+        ctx.globalAlpha = 1;
+        ctx.rotate(-0.18);
+        ctx.font = `900 ${Math.round(Math.max(20, hunterSW * 0.24))}px Fredoka, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#3f2210';
+        ctx.strokeText('SPLASH!', 0, 0);
+        ctx.fillStyle = '#f0f9ff';
+        ctx.fillText('SPLASH!', 0, 0);
+        ctx.restore();
       }
 
       // Kippen: juiste bestandsnamen + sprites blijven ook na de finish behouden
@@ -1257,7 +1366,7 @@
         const targetStr = t.length ? ` (${t.map((x) => '#' + x).join(', ')})` : '';
         return `
           <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900 border ${p.lastGained > 0 ? 'border-emerald-400' : 'border-slate-700'} text-xs sm:text-sm">
-            <span class="font-bold text-white flex items-center gap-1.5">${renderAvatarHtml(p.avatar, 'w-6 h-6')} ${p.name}</span>
+            <span class="font-bold text-white flex items-center gap-2">${renderAvatarHtml(p.avatar, 'w-10 h-10')} ${p.name}</span>
             <span class="text-slate-300">Wedde op #${ch.bet} • ${actLabels[ch.action] || ch.action}${targetStr}</span>
             <span class="font-bold ${p.lastGained > 0 ? 'text-emerald-400' : 'text-slate-500'}">${p.lastGained > 0 ? `+${p.lastGained} pt` : '0 pt'}</span>
           </div>
@@ -1266,8 +1375,8 @@
 
       const sorted = [...list].sort((a, b) => b.score - a.score);
       document.getElementById('hostScoreboard').innerHTML = sorted.map((p) => `
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/50 text-amber-300 font-bold text-sm">
-          ${renderAvatarHtml(p.avatar, 'w-5 h-5')} ${p.name}: ${p.score} pt
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/50 text-amber-300 font-bold text-sm">
+          ${renderAvatarHtml(p.avatar, 'w-8 h-8')} ${p.name}: ${p.score} pt
         </span>
       `).join('');
 
@@ -1296,7 +1405,7 @@
       grid.innerHTML = AVATARS.map((av, idx) => {
         const active = myAvatar === av;
         return `
-          <button type="button" data-av="${av}" class="btn-tap aspect-square rounded-xl p-1 flex items-center justify-center border-[3px] cursor-pointer ${active ? 'bg-amber-300 border-amber-950 scale-105 shadow-[0_3px_0_#3f2210]' : 'bg-white border-amber-950/40 hover:border-amber-950'}">
+          <button type="button" data-av="${av}" class="btn-tap aspect-square rounded-xl p-0.5 flex items-center justify-center border-[3px] cursor-pointer ${active ? 'bg-amber-300 border-amber-950 scale-105 shadow-[0_3px_0_#3f2210]' : 'bg-white border-amber-950/40 hover:border-amber-950'}">
             <img src="${av}" alt="Avatar ${idx + 1}" class="w-full h-full object-contain rounded-lg" onerror="this.replaceWith(document.createTextNode('${AVATAR_FALLBACKS[idx]}'))" />
           </button>
         `;
@@ -1386,7 +1495,7 @@
           myPick = { round: room.round, bet: 1, action: 'none', targets: [] };
           applySectionBg('screenPlayer', ASSETS.bg.phonePick);
           document.getElementById('playerRoundLabel').textContent = `Ronde ${room.round}`;
-          document.getElementById('playerNameBadge').innerHTML = `${renderAvatarHtml(myAvatar, 'w-6 h-6')} <span>${myPlayerName}</span>`;
+          document.getElementById('playerNameBadge').innerHTML = `${renderAvatarHtml(myAvatar, 'w-9 h-9')} <span>${myPlayerName}</span>`;
           hide('playerWait');
           hide('playerResult');
           hide('playerGoBadge');
@@ -1428,7 +1537,7 @@
             return `
             <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white border-[3px] ${g > 0 ? 'border-emerald-600' : (idx === 0 ? 'border-amber-500' : 'border-amber-950/40')} text-sm text-amber-950">
               <span class="font-bold flex items-center gap-2">
-                ${renderAvatarHtml(pl.avatar, 'w-6 h-6')}
+                ${renderAvatarHtml(pl.avatar, 'w-10 h-10')}
                 <span>${pl.name || 'Speler'}</span>
               </span>
               <span class="flex items-center gap-2">
@@ -1460,7 +1569,7 @@
             <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border-[3px] ${idx === 0 ? 'bg-amber-300 border-amber-950 shadow-[0_3px_0_#3f2210]' : 'bg-white border-amber-950/40'} text-sm text-amber-950">
               <span class="font-bold flex items-center gap-2">
                 <span class="w-5 text-center">${idx === 0 ? '🥇' : idx + 1 + '.'}</span>
-                ${renderAvatarHtml(pl.avatar, 'w-7 h-7')}
+                ${renderAvatarHtml(pl.avatar, 'w-12 h-12')}
                 <span>${pl.name || 'Speler'}</span>
               </span>
               <span class="font-mono font-black text-amber-950">${pl.score || 0} pt</span>
